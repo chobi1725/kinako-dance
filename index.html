@@ -14,6 +14,7 @@
 html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
 #stage{height:max(250px,calc(100dvh - 436px))}
 #tv{height:204px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv{position:relative}#tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
+#moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#moves button{font-size:14px;letter-spacing:-.02em}#lonrow{min-height:44px;font-size:15px}#lon{width:22px;height:22px;min-height:0;accent-color:var(--beret)}#lnote{margin:0;font-size:14px}#lq{flex:1}#lmove button{flex:1}#lshift{width:76px;text-align:center;font-weight:700}
 small{font-size:13px;line-height:1.5}small a{color:var(--beret)}h2{font-size:15px;margin:4px 0 -4px}
 #stage{position:relative;background:var(--pink);overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline-offset:-4px}
@@ -59,9 +60,14 @@ button:active{transform:translateY(1px)}
   <button id="tap" type="button">曲に合わせてタップ<span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
   <div class="row" id="moves" role="group" aria-label="踊り"></div>
   <div class="row" id="tempo"><button id="less" type="button" aria-label="BPMを1下げる">−1</button><input id="bpm" type="text" inputmode="decimal" placeholder="－" aria-label="BPM"><label for="bpm">BPM</label><button id="more" type="button" aria-label="BPMを1上げる">＋1</button><button id="half" type="button">半分</button><button id="twice" type="button">2倍</button></div>
+  <h2>歌詞への反応</h2>
+  <label class="row" id="lonrow"><input id="lon" type="checkbox" checked>歌詞の言葉でしぐさをする</label>
+  <p id="lnote" role="status">曲を再生すると、歌詞をさがします。</p>
+  <form class="row" id="lfind"><input id="lq" type="text" maxlength="120" autocomplete="off" placeholder="曲名とアーティスト名" aria-label="歌詞をさがす曲名とアーティスト名"><button>さがす</button></form>
+  <div class="row" id="lmove"><button id="learly" type="button">0.5秒早く</button><output id="lshift">±0.0秒</output><button id="llate" type="button">0.5秒遅く</button></div>
   <h2>覚えている曲</h2>
   <div id="old"></div>
-  <small>曲はYouTubeの再生画面で流れます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>）。曲のリンク、BPM、拍の位置は、この端末とページのURLにだけ残ります。</small>
+  <small>曲はYouTubeの再生画面で流れます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>）。曲のリンク、BPM、拍の位置は、この端末とページのURLにだけ残ります。歌詞は<a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>からさがすため、曲名とアーティスト名を送ります。</small>
 </main>
 </div>
 <script>
@@ -266,7 +272,8 @@ function screen() {                                              // the player i
   const made = M.id;
   yt = new YT.Player('player', {width: '100%', height: '100%', videoId: M.id, playerVars: {playsinline: 1, rel: 0, origin: location.origin}, events: {
     onReady: () => { ytReady = true; if (M.id !== made) yt.cueVideoById(M.id); },
-    onStateChange: () => { const n = yt.getVideoData?.()?.title; if (typeof n === 'string' && n && M.id && n !== M.name) { M.name = n.slice(0, 80); if (M.known) remember(); } },
+    onStateChange: () => { const n = yt.getVideoData?.()?.title; if (typeof n === 'string' && n && M.id && n !== M.name) { M.name = n.slice(0, 80); if (M.known) remember(); }
+      if (L10N.state === 'none' && M.id && yt.getPlayerState() === 1 && yt.getDuration?.() > 0) findLyrics(); },
     onError: e => note(FAIL[e.data] || 'この曲を再生できませんでした。別のリンクを試してください。')}});
 }
 window.onYouTubeIframeAPIReady = screen;
@@ -328,20 +335,79 @@ let old = []; try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.i
 function listOld() { $('old').replaceChildren(...old.map(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(s.name || '曲 ' + s.id); b.onclick = () => { open(s.id); scrollTo({top: 0, behavior: 'smooth'}); }; return b; })); }
 const mark = () => { try { history.replaceState(null, '', '#v=' + M.id + (M.tied ? `&bpm=${M.bpm.toFixed(3)}&t=${Math.round(M.t0)}` : '')); } catch { /* the address stays as it was */ } };
 function remember() {
-  mark(); if (!M.tied) return; old = [{id: M.id, name: M.name, bpm: M.bpm, t0: M.t0, q: M.q}, ...old.filter(s => s.id !== M.id)].slice(0, 30);
+  mark(); if (!M.tied) return; old = [{id: M.id, name: M.name, bpm: M.bpm, t0: M.t0, q: M.q, shift: L10N.shift}, ...old.filter(s => s.id !== M.id)].slice(0, 30);
   listOld(); try { localStorage.setItem(KEY, JSON.stringify(old)); } catch { /* not kept this time */ }
 }
 listOld();
 function open(id, given) {
   const s = given || old.find(s => s.id === id); taps = []; Object.assign(M, {id, name: s?.name || '', known: !!s, tied: !!s, bpm: s ? s.bpm : 120, q: s?.q > 0 && s.q < .1 ? s.q : .006, t0: s ? s.t0 : 0});
+  Object.assign(L10N, {cues: [], shift: Number.isFinite(s?.shift) ? s.shift : 0, state: 'none'}); L10N.job++; act = heard = null; showShift(); $('lq').value = ''; lsay('再生すると、歌詞をさがします。');
   showBpm(); mark(); $('player').parentNode.classList.add('has'); if (ytReady) yt.cueVideoById(id); else screen(); note('再生画面の▶を押してください。'); $('note').dataset.first = 1;
 }
 function idIn(text) { const m = /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/.exec(text); return m && /youtu\.?be/.test(text) ? m[1] : null; }
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(), id = idIn(q); $('q').blur();
   if (id) { open(id); $('q').value = ''; } else note(/[?&]list=|\/playlist|\/channel|\/browse/.test(q) ? 'プレイリストやアーティストのリンクは使えません。1曲ずつ「共有」からリンクをコピーしてください。' : 'YouTube Musicの「共有」でコピーした、曲のリンクを貼ってください。'); };
 
+// ---- words in the lyrics: only the moment and the gesture are kept, the lyrics themselves are never shown or stored
+const WORDS = [
+  ['clap', /手を(叩|たた)|手拍子|拍手|\bclap/i], ['wave', /さよなら|さようなら|バイバイ|ばいばい|またね|手を振|こんにちは|はじめまして|おはよう|\b(good)?bye\b|\bhello\b/i],
+  ['cry', /泣|涙|悲し|哀し|寂し|淋し|さみし|さびし|切な|\bcry|\btears?\b|\blonely|\bsad\b/i], ['heart', /好き|大好|愛|恋|ハート|\blov(e|ing|er)|\bheart|\bkiss/i],
+  ['jump', /跳|飛[びべぶんばぼ]|とびだ|ジャンプ|羽ばた|\bjump|\bfly/i], ['spin', /回[っるりれろ]|廻|巡[りるっ]|くるくる|ぐるぐる|まわ[るりっれ]|踊|ダンス|\bdanc|\bspin/i],
+  ['sleep', /眠|おやすみ|夢|\bdream|\bsleep/i], ['smile', /笑|嬉し|うれし|楽し|幸せ|しあわせ|\bsmil|\bhappy|\blaugh/i],
+  ['sky', /空|星|月(?![曜日])|太陽|虹|光|輝|\bsky\b|\bstars?\b|\bmoon|\bsun\b|\blight|\bshin/i], ['reach', /手を|手が|掴|つかま|つかん|つかむ|届[けかくい]|抱[きい]|\bhands?\b|\breach|\bhold/i]
+];
+const L10N = {q: '', cues: [], shift: 0, state: 'none', job: 0}; let act = null, heard = null;
+const lsay = t => { $('lnote').textContent = t; };
+function cuesFrom(lrc) {
+  const lines = []; for (const row of lrc.split('\n')) { const m = /^((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row.trim()); if (!m) continue;
+    const text = m[2].replace(/<\d+:\d+(?:\.\d+)?>/g, '').trim(); for (const s of m[1].matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)) lines.push([(+s[1] * 60 + parseFloat(s[2].replace(':', '.'))) * 1000, text]); }
+  lines.sort((a, b) => a[0] - b[0]); const out = [], was = {}; let last = -1e9;
+  lines.forEach(([t, text], i) => { const span = Math.min((lines[i + 1]?.[0] ?? t + 4000) - t, text.length * 260);
+    for (const [kind, re] of WORDS) { const m = re.exec(text); if (!m) continue; const at = t + span * m.index / Math.max(1, text.length);   // where in the line the word comes, judged by its place
+      if (at - last < 1800 || at - (was[kind] ?? -1e9) < 6000) continue; out.push([at, kind]); last = was[kind] = at; break; } });
+  return out;
+}
+const plain = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s'’"“”\-–—_.,!?・、。!?~〜♪]/g, '');
+function guess(title, author) {                                  // the song's name inside a video title
+  const a = String(author || '').replace(/ - Topic$/, '').replace(/\s*(official|公式|チャンネル|channel|VEVO).*$/i, '').trim();
+  let t = String(title || ''); const quoted = /[「『]([^」』]+)[」』]/.exec(t); if (quoted) return {name: quoted[1], artist: a};
+  t = t.replace(/[\[［【(（][^\])］】）]*(official|video|mv|m\/v|audio|lyric|公式|full|ver|feat|ft\.|remaster|live|visualizer)[^\])］】）]*[\])］】）]/gi, ' ').replace(/\b(official\s*)?(music\s*video|lyric\s*video|video|audio|mv|m\/v)\b/gi, ' ').replace(/[\[［【(（]\s*[\])］】）]/g, ' ').trim();
+  const p = t.split(/\s+[-–—\/／|]\s+|\s*／\s*/).map(s => s.trim()).filter(Boolean);
+  if (p.length > 1) { const first = plain(a) && (plain(p[1]).includes(plain(a)) || plain(a).includes(plain(p[1]))); return first ? {name: p[0], artist: p[1]} : {name: p[1], artist: p[0]}; }
+  return {name: p[0] || t, artist: a};
+}
+async function search(params, signal) {
+  const r = await fetch('https://lrclib.net/api/search?' + new URLSearchParams(params), {signal}); if (!r.ok) throw Error('lrclib ' + r.status); const j = await r.json(); return Array.isArray(j) ? j : [];
+}
+async function findLyrics(byHand) {
+  const id = M.id, job = ++L10N.job, long = yt?.getDuration?.() || 0, stop = AbortSignal.timeout?.(15000); L10N.cues = []; L10N.state = 'busy'; lsay('歌詞をさがしています…');
+  try {
+    const d = yt?.getVideoData?.() || {}, g = byHand ? {name: byHand, artist: ''} : guess(d.title, d.author); if (!byHand) $('lq').value = [g.name, g.artist].filter(Boolean).join(' ');
+    if (!g.name) throw Error('no title');
+    const ok = l => l.filter(x => typeof x?.syncedLyrics === 'string' && x.syncedLyrics && (byHand || plain(x.trackName).includes(plain(g.name)) || plain(g.name).includes(plain(x.trackName))));
+    let list = byHand || !g.artist ? [] : ok(await search({track_name: g.name, artist_name: g.artist}, stop));
+    if (!list.length) list = ok(await search({q: [g.name, g.artist].filter(Boolean).join(' ')}, stop));
+    if (job !== L10N.job || id !== M.id) return;
+    const off = x => long ? Math.abs((+x.duration || 0) - long) : 0; list.sort((a, b) => off(a) - off(b)); const best = list[0];
+    if (!best || off(best) > 45) { L10N.state = 'miss'; lsay('時刻つきの歌詞が見つかりません。曲名とアーティスト名を直して、さがしてみてください。'); return; }
+    L10N.cues = cuesFrom(best.syncedLyrics); L10N.state = 'ok'; heard = null;
+    lsay((L10N.cues.length ? `歌詞が見つかりました。${L10N.cues.length}か所でしぐさをします。` : '歌詞は見つかりましたが、反応する言葉がありませんでした。') + (off(best) > 3 && L10N.cues.length ? '曲の長さが少し違うので、ずれていたら下のボタンで直してください。' : ''));
+  } catch (e) { if (job !== L10N.job) return; L10N.state = 'fail'; console.warn('lyrics', e?.message); lsay('歌詞を取りにいけませんでした。少し待って「さがす」を押してください。'); }
+}
+const showShift = () => { $('lshift').textContent = `${L10N.shift > 0 ? '＋' : L10N.shift < 0 ? '−' : '±'}${Math.abs(L10N.shift / 1000).toFixed(1)}秒`; };
+const shiftBy = d => { L10N.shift = clamp(L10N.shift + d, -60000, 60000); heard = null; showShift(); if (M.id) remember(); };
+$('learly').onclick = () => shiftBy(-500); $('llate').onclick = () => shiftBy(500);
+$('lfind').onsubmit = e => { e.preventDefault(); const q = $('lq').value.trim(); $('lq').blur(); if (!M.id) lsay('先に、曲のリンクを貼ってください。'); else if (q) findLyrics(q); };
+function listen(t) {                                             // t: the song's time; starts a gesture when its word comes by
+  if (!song.run) { heard = null; return; } const x = t - L10N.shift, from = heard; heard = x;
+  if (from === null || x < from || x - from > 600) { if (from !== null) act = null; return; }
+  if ($('lon').checked) for (const c of L10N.cues) if (c[0] > from && c[0] <= x) begin(c[1], performance.now());
+}
+const LASTS = {spin: 1800, wave: 2400, cry: 3000, sleep: 3200};
+function begin(kind, wall) { act = {kind, from: wall, len: LASTS[kind] || 2200}; show({heart: 'heart', smile: 'heart', cry: 'drop', sky: 'star', sleep: 'zzz'}[kind]); }
+
 // ---- three dances; in each, her weight lands exactly on the beat
-const NAMES = ['おまかせ', 'ゆらゆら', 'ステップ', 'ジャンプ'], rad = d => d * Math.PI / 180, ease = t => t * t * (3 - 2 * t), mod = (a, n) => ((a % n) + n) % n;
+const NAMES = ['おまかせ', 'ゆらゆら', 'ステップ', 'ジャンプ', 'くるくる', '手拍子', 'ばんざい', 'おしりふり'], rad = d => d * Math.PI / 180, ease = t => t * t * (3 - 2 * t), mod = (a, n) => ((a % n) + n) % n;
 function pickMove(i) { M.move = i; [...$('moves').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 $('moves').replaceChildren(...NAMES.map((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => pickMove(i); return b; })); pickMove(0);
 const DANCE = [
@@ -349,24 +415,49 @@ const DANCE = [
   b => { const D = down(b), s = Math.cos(Math.PI * b), odd = mod(Math.floor(b), 2) ? 1 : -1, up = Math.abs(Math.sin(Math.PI * b));
     return {x: -.75 * Math.cos(Math.PI * b / 2), yaw: 18 * Math.sin(Math.PI * b / 2), dip: .13 * D, tx: 4 * D, ty: 4 * s, hx: 7 * D, hy: -4 * s, arm: k => [-20 - 85 * (.5 + .5 * k * s), 20], leg: k => k === odd ? [-20 * up, .32 * up] : [0, 0]}; },
   b => { const D = down(b), up = Math.abs(Math.sin(Math.PI * b)), odd = mod(Math.floor(b), 2) ? 1 : -1, high = Math.min(1, 140 / M.bpm);
-    return {yaw: 360 * ease(clamp((mod(b, 8) - 6) / 2, 0, 1)), hop: .65 * high * up, dip: .17 * D, tx: 3 * D, hx: 7 * D - 6 * up, hy: 4 * odd * up, arm: k => [-15, 55 + 45 * up], leg: k => [k * odd * 18 * up, 0]}; }
+    return {yaw: 360 * ease(clamp((mod(b, 8) - 6) / 2, 0, 1)), hop: .65 * high * up, dip: .17 * D, tx: 3 * D, hx: 7 * D - 6 * up, hy: 4 * odd * up, arm: k => [-15, 55 + 45 * up], leg: k => [k * odd * 18 * up, 0]}; },
+  b => { const D = down(b), t = mod(b, 4), turn = ease(clamp(t / 2, 0, 1)), s = Math.cos(Math.PI * b); return {yaw: 360 * turn * (mod(b, 8) < 4 ? 1 : -1), dip: .12 * D, ty: t < 2 ? 0 : 7 * s, hy: t < 2 ? 0 : 6 * s, arm: k => t < 2 ? [-10, 75] : [-10, 60 + 30 * k * s], leg: k => [0, t < 2 ? .16 * Math.max(0, k * Math.sin(Math.PI * b)) : 0]}; },
+  b => { const D = down(b), s = Math.cos(Math.PI * b); return {x: .18 * s, dip: .12 * D, tx: 3 * D, ty: 4 * s, hx: 5 * D, hz: 7 * s, arm: k => [-82, 0, 44 * D - 22 * (1 - D)], leg: k => [0, .12 * Math.max(0, -k * s)]}; },
+  b => { const D = down(b), s = Math.cos(Math.PI * b / 2); return {x: .3 * s, dip: .15 * D, ty: 9 * s, hy: 5 * s, hx: -5 + 6 * D, arm: k => [-8, 92 + 12 * Math.cos(2 * Math.PI * b)], leg: k => [0, .14 * Math.max(0, -k * s)]}; },
+  b => { const D = down(b), s = Math.cos(Math.PI * b), t = mod(b, 16), back = ease(clamp(t - 3, 0, 1)) - ease(clamp(t - 11, 0, 1)); return {yaw: 165 * back, x: .22 * s, dip: .09 + .06 * D, tx: 7, ty: 12 * s, hx: -5, hy: -9 * s, hz: 26 * back, arm: k => [18, 26 + 10 * k * s], leg: k => [0, .07 * Math.max(0, -k * s)]}; }
 ];
+// ---- gestures for words: u runs from 0 to 1, b is the beat
+const GESTURE = {
+  heart: (u, b) => { const s = Math.cos(Math.PI * b); return {dip: .08 * down(b), ty: 7 * s, hy: 9 * s, hx: 4, arm: k => [-96, 0, 34], leg: () => [0, 0]}; },
+  jump: u => { const h = Math.abs(Math.sin(Math.PI * 2 * u)); return {hop: 1.0 * h, dip: .14 * (1 - h) ** 3, hx: -6 * h, arm: () => [-10, 60 + 55 * h], leg: k => [k * 24 * h, 0]}; },
+  spin: u => ({yaw: 720 * ease(u), hop: .25 * Math.sin(Math.PI * u), arm: () => [-10, 85], leg: () => [0, 0]}),
+  wave: (u, b) => ({dip: .06 * down(b), ty: 5, hy: 9, arm: k => k > 0 ? [-8, 84 + 24 * Math.sin(u * 2 * Math.PI * 4)] : [0, 12], leg: () => [0, 0]}),
+  cry: u => ({dip: .12, tx: 9, hx: 16, hz: 9 * Math.sin(u * 2 * Math.PI * 3), arm: () => [-128, 0, 30], leg: () => [0, 0]}),
+  sleep: u => ({dip: .14, ty: 5 * Math.sin(u * 2 * Math.PI), hy: 20, hx: 9, arm: k => [-70, 0, 38], leg: () => [0, 0]}),
+  smile: (u, b) => { const s = Math.sin(u * 2 * Math.PI * 5); return {hop: .12 * Math.abs(s), ty: 5 * s, hy: 10 * s, hx: -6, arm: k => [-14, 70 + 16 * s * k], leg: () => [0, 0]}; },
+  sky: u => ({tx: -5, hx: -15, hz: 14 * Math.sin(u * 2 * Math.PI), arm: k => k > 0 ? [-14, 100] : [0, 14], leg: () => [0, 0]}),
+  reach: u => { const e = Math.sin(Math.PI * u); return {tx: 8 * e, hx: -6 * e, x: 0, arm: () => [-98 - 8 * e, 0, -6], leg: () => [0, 0]}; },
+  clap: u => { const c = Math.pow(.5 + .5 * Math.cos(u * 2 * Math.PI * 5), 1.4); return {dip: .07 * c, hx: 3 * c, arm: () => [-86, 0, 44 * c - 24 * (1 - c)], leg: () => [0, 0]}; }
+};
 function down(b) { return Math.pow(.5 + .5 * Math.cos(2 * Math.PI * b), 1.4); }
-const weight = [0, 0, 0];
-const auto = b => { const o = M.bpm < 90 ? [0, 1] : M.bpm < 140 ? [1, 0, 2] : [1, 2, 0]; return o[mod(Math.floor(b / 16), o.length)]; };
+const weight = DANCE.map(() => 0);
+const auto = b => { const o = M.bpm < 90 ? [0, 6, 1, 5] : M.bpm < 140 ? [1, 4, 6, 2, 5, 3, 0] : [1, 2, 4, 5, 6]; return o[mod(Math.floor(b / 16), o.length)]; };
 const prev = new T.Vector3(), vel = new T.Vector3(), swing = new T.Vector3(), qi = new T.Quaternion();
 const FEET = [[0, -.52, .03], [0, -.1, 0], [0, .33, .03], [0, -.55, .25]];
 function posture(b, dt, now) {
-  const want = M.on ? (M.move ? M.move - 1 : auto(b)) : -1, P = {x: 0, yaw: 0, hop: 0, dip: 0, tx: 0, ty: 0, hx: 0, hy: 0, hz: 0}, A = {'-1': [0, 0], 1: [0, 0]}, L = {'-1': [0, 0], 1: [0, 0]};
-  for (let i = 0; i < 3; i++) {
+  const want = M.on ? (M.move ? M.move - 1 : auto(b)) : -1, P = {x: 0, yaw: 0, hop: 0, dip: 0, tx: 0, ty: 0, hx: 0, hy: 0, hz: 0}, A = {'-1': [0, 0, 0], 1: [0, 0, 0]}, L = {'-1': [0, 0], 1: [0, 0]};
+  for (let i = 0; i < DANCE.length; i++) {
     weight[i] = clamp(weight[i] + (i === want ? 1 : -1) * dt / .35, 0, 1); const w = ease(weight[i]); if (!w) continue; const d = DANCE[i](b);
-    for (const k in P) P[k] += (d[k] || 0) * w; for (const k of [-1, 1]) { const a = d.arm(k), l = d.leg(k); A[k][0] += a[0] * w; A[k][1] += a[1] * w; L[k][0] += l[0] * w; L[k][1] += l[1] * w; }
+    for (const k in P) P[k] += (d[k] || 0) * w; for (const k of [-1, 1]) { const a = d.arm(k), l = d.leg(k); A[k][0] += a[0] * w; A[k][1] += a[1] * w; A[k][2] += (a[2] || 0) * w; L[k][0] += l[0] * w; L[k][1] += l[1] * w; }
+  }
+  if (act) {                                                     // a gesture takes over from the dance, then hands back
+    const ms = performance.now() - act.from, u = ms / act.len;
+    if (u >= 1) act = null; else {
+      const e = ease(clamp(Math.min(ms / 180, (act.len - ms) / 300), 0, 1)), d = GESTURE[act.kind](u, M.on ? b : ms / 500), to = (x, y) => x + (y - x) * e;
+      for (const k in P) P[k] = k === 'yaw' && act.kind === 'spin' ? P[k] * (1 - e) + d.yaw : to(P[k], d[k] || 0);
+      for (const k of [-1, 1]) { const a = d.arm(k), l = d.leg(k); for (let i = 0; i < 3; i++) A[k][i] = to(A[k][i], a[i] || 0); for (let i = 0; i < 2; i++) L[k][i] = to(L[k][i], l[i]); }
+    }
   }
   const breath = Math.sin(now * 2.1), sq = P.dip * .45;
   root.rotation.z = FACE + rad(P.yaw); trunk.position.set(0, 0, .4 - P.dip); trunk.rotation.set(rad(P.tx), rad(P.ty), 0); trunk.scale.set(1 + sq + .006 * breath, 1 + sq + .01 * breath, 1 - sq);
   head.position.set(0, 0, 1.55); head.rotation.set(rad(P.hx), rad(P.hy), rad(P.hz));
   for (const k of [-1, 1]) {
-    arms[k].position.set(.74 * k, .09, 1.38); arms[k].rotation.set(rad(A[k][0] + 1.5 * breath), rad(-k * A[k][1]), 0);
+    arms[k].position.set(.74 * k, .09, 1.38); arms[k].rotation.set(rad(A[k][0] + 1.5 * breath), rad(-k * A[k][1]), rad(-k * A[k][2]));
     legs[k].position.set(.38 * k, .05, .80 + L[k][1]); legs[k].rotation.set(rad(L[k][0]), 0, 0);
   }
   root.position.set(0, 0, 0); root.updateMatrixWorld(true);
@@ -381,10 +472,17 @@ function posture(b, dt, now) {
 }
 
 // ---- hearts when the beat locks
-const heartPic = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#7a4da3'; x.beginPath(); x.moveTo(32, 56); x.bezierCurveTo(-8, 28, 10, 2, 32, 20); x.bezierCurveTo(54, 2, 72, 28, 32, 56); x.fill(); return new T.CanvasTexture(c); })();
-const love = Array.from({length: 7}, () => { const h = new T.Sprite(new T.SpriteMaterial({map: heartPic, transparent: true, depthTest: false, opacity: 0})); h.renderOrder = 5; scene.add(h); return Object.assign(h, {life: 0}); });
+const draw64 = f => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); f(x); return new T.CanvasTexture(c); };
+const PICS = {
+  heart: draw64(x => { x.fillStyle = '#7a4da3'; x.beginPath(); x.moveTo(32, 56); x.bezierCurveTo(-8, 28, 10, 2, 32, 20); x.bezierCurveTo(54, 2, 72, 28, 32, 56); x.fill(); }),
+  star: draw64(x => { x.fillStyle = '#ffd65c'; x.strokeStyle = '#7a4da3'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 12 : 28; x.lineTo(32 + q * Math.cos(a), 33 + q * Math.sin(a)); } x.closePath(); x.fill(); x.stroke(); }),
+  drop: draw64(x => { x.fillStyle = '#6fb7e8'; x.beginPath(); x.moveTo(32, 6); x.bezierCurveTo(44, 26, 50, 34, 50, 42); x.arc(32, 42, 18, 0, Math.PI); x.bezierCurveTo(14, 34, 20, 26, 32, 6); x.fill(); }),
+  zzz: draw64(x => { x.fillStyle = '#46305c'; x.font = '700 52px sans-serif'; x.textAlign = 'center'; x.fillText('Z', 32, 50); })
+};
+const love = Array.from({length: 7}, () => { const h = new T.Sprite(new T.SpriteMaterial({map: PICS.heart, transparent: true, depthTest: false, opacity: 0})); h.renderOrder = 5; scene.add(h); return Object.assign(h, {life: 0}); });
 const some = (a, b) => a + Math.random() * (b - a);
-function hearts() { love.forEach((h, i) => { h.life = 1.5 + i * .12; h.a = some(-1, 1); h.b = some(-.4, .4); h.s = some(.35, .6); }); }
+function show(kind) { if (!PICS[kind]) return; love.forEach((h, i) => { h.material.map = PICS[kind]; h.fall = kind === 'drop'; h.life = kind === 'zzz' && i > 2 ? 0 : 1.5 + i * (kind === 'zzz' ? .4 : .12); h.a = kind === 'zzz' ? .7 : some(-1, 1); h.b = some(-.4, .4); h.s = some(.35, .6); }); }
+const hearts = () => show('heart');
 
 // ---- camera, turning and drawing
 const view = {turn: 0, tilt: 13}, held = new Map(); let moved = 0, downAt = 0;
@@ -408,15 +506,15 @@ function tune(dt) {                                              // a struggling
     rnd.seen = 0; rnd.slow = 0;
   }
 }
-let last = 0, now = 0; const dots = [...$('dots').children], seen = window.dance = {M, media, tapped, beatAt, balls, beat: 0};
+let last = 0, now = 0; const dots = [...$('dots').children], seen = window.dance = {M, media, L10N, begin, cuesFrom, guess, get act() { return act; }, tapped, beatAt, balls, beat: 0};
 function draw(ms) {
   requestAnimationFrame(draw); const raw = (ms - last) / 1000, dt = clamp(raw, 0, .05); last = ms; now += dt; if (raw < .3) tune(raw);
-  follow(); const b = seen.beat = beatAt(media(ms)), hit = M.on ? down(b) : 0;
+  follow(); listen(media(ms)); const b = seen.beat = beatAt(media(ms)), hit = M.on ? down(b) : 0;
   posture(b, dt, now); frame();
   v3.set(SPOT.x, SPOT.y, 2.7).project(cam); const u = burst.material.uniforms; u.mid.value.set(v3.x, v3.y); u.ratio.value = cam.aspect; u.hit.value = calm ? 0 : hit; u.spin.value = calm || !M.on ? 0 : mod(Math.floor(b), 2) * .5 + .5 * ease(clamp(mod(b, 1) * 4, 0, 1));
   floor.material.uniforms.beat.value = mod(b, 512); floor.material.uniforms.live.value = M.on && !calm ? 1 : 0;
   dots.forEach((d, i) => d.classList.toggle('on', M.on && mod(Math.floor(b), 4) === i));
-  for (const h of love) if (h.life > 0) { h.life -= dt; const t = 1.5 - Math.min(1.5, h.life); h.position.set(balls[0].x + h.a * (.9 + t * .3), balls[0].y - h.a * (.9 + t * .3), balls[0].z + 1.1 + t * 1.3 + h.b); h.scale.setScalar(h.s); h.material.opacity = h.life > 1.5 ? 0 : clamp(h.life * 1.6, 0, 1); }
+  for (const h of love) if (h.life > 0) { h.life -= dt; const t = 1.5 - Math.min(1.5, h.life); h.position.set(balls[0].x + h.a * (.9 + t * .3), balls[0].y - h.a * (.9 + t * .3), balls[0].z + (h.fall ? .2 - t * 1.6 : 1.1 + t * 1.3) + h.b); h.scale.setScalar(h.s); h.material.opacity = h.life > 1.5 ? 0 : clamp(h.life * 1.6, 0, 1); }
   gl.render(scene, cam);
 }
 async function start() {
