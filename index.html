@@ -14,8 +14,8 @@
 html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
 #app{display:grid}#stage{height:max(230px,calc(100svh - 72px - 196px))}
 main#desk{align-content:start}
-#words{height:72px;padding:6px 16px;background:var(--ink);color:#fff8ee;text-align:center;display:grid;align-content:center;gap:2px}#words p{margin:0;overflow-wrap:anywhere;text-wrap:balance}#lnow{display:flex;overflow:hidden;font-weight:700;line-height:1.35}#lnow:has(#kara:empty){display:none}#kara{position:relative;flex:none;white-space:nowrap;color:#fff8ee}#kara::after{content:attr(data-t);position:absolute;inset:0;color:var(--sun);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}#lnext{font-size:13px;line-height:1.35;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#words:not(.on)::before{content:"歌詞はここに出ます";font-size:14px;opacity:.75}
-#find button{padding:0 11px}
+#words{height:72px;padding:6px 16px;background:var(--ink);color:#fff8ee;text-align:center;display:grid;align-content:center;gap:2px}#words p{margin:0;overflow-wrap:anywhere;text-wrap:balance}#words{padding-inline:0}#lnow{overflow:hidden;font-size:24px;font-weight:700;line-height:1.5;text-align:left;-webkit-mask:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000)}#words:not(.on) #lnow{display:none}#lrow{position:relative;display:flex;width:max-content;gap:32px;white-space:nowrap;will-change:transform}#lrow>*{flex:none}#lprev{opacity:.4}#lnext1,#lnext2{opacity:.7}#kara{position:relative;color:#fff8ee}#kara::after{content:attr(data-t);position:absolute;inset:0;color:var(--sun);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}#words:not(.on)::before{content:"歌詞はここに出ます";font-size:14px;opacity:.75}
+#find button{padding:0 11px}#keybox{display:grid;gap:8px;padding:12px;border-radius:14px;background:#fff;border:2px solid var(--line)}#keybox[hidden],#found[hidden],#keydrop[hidden]{display:none}#keymsg{margin:0;font-size:14px}#keybox details{font-size:14px;line-height:1.6}#keybox summary{padding:10px 0;font-weight:700;cursor:pointer}#keybox ol{margin:0;padding-left:1.4em;overflow-wrap:anywhere}#keybox li+li{margin-top:6px}#keybox a{color:var(--beret)}#key{flex:1}#found .row{justify-content:space-between}#fclose{min-height:44px}#hits{display:grid;gap:6px;margin-top:6px}#hits button{display:flex;gap:10px;align-items:center;text-align:left;padding:6px;background:#fff;white-space:normal;min-height:64px}#hits img{flex:none;width:92px;height:52px;object-fit:cover;border-radius:8px;background:var(--line)}#hits b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35}#hits i{font:500 13px/1.3 inherit;font-style:normal;font-size:13px;opacity:.75}#hits span{flex:1;overflow-wrap:anywhere}#elsewhere{color:var(--beret);font-size:14px;padding:12px 0}
 #play{background:var(--beret);color:#fff;min-height:58px;width:112px;padding:0}
 #tv{height:202px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv{position:relative}#tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
 #looks,#moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#looks button{flex:1;min-height:44px}#looks [aria-pressed=true]{background:var(--beret);color:#fff}#desk #looks button,#desk #moves button{font-size:clamp(12px,3.5vw,14px);letter-spacing:-.05em;padding:0}.lon{min-height:40px;font-size:15px}.lon input{width:22px;height:22px;min-height:0;accent-color:var(--beret)}#lnote{margin:0;font-size:14px}#lq{flex:1}#lmove button{flex:1}#lshift{width:76px;text-align:center;font-weight:700}
@@ -44,7 +44,7 @@ button:active{transform:translateY(1px)}
 #tap{flex:1;min-height:62px;font-size:18px;background:var(--sun)}
 #dots{display:flex;gap:6px;justify-content:center;margin-top:3px}#dots i{width:9px;height:9px;border-radius:50%;background:#46305c33}#dots i.on{background:var(--ink)}
 #stop{min-height:62px;width:84px;padding:0}
-@media(min-width:800px){#app{height:100dvh;min-height:540px;grid-template:minmax(0,1fr) auto 248px/minmax(0,1fr) 440px}#stage{grid-area:1/1/3/2;height:auto}#words{grid-area:3/1;height:auto;align-content:center}#lnext{font-size:18px}main#desk{grid-area:1/2/3/3;overflow-y:auto;padding:20px 24px}#tv{grid-area:3/2;height:248px}}
+@media(min-width:800px){#app{height:100dvh;min-height:540px;grid-template:minmax(0,1fr) auto 248px/minmax(0,1fr) 440px}#stage{grid-area:1/1/3/2;height:auto}#words{grid-area:3/1;height:auto;align-content:center}#lnow{font-size:34px}main#desk{grid-area:1/2/3/3;overflow-y:auto;padding:20px 24px}#tv{grid-area:3/2;height:248px}}
 #gate{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:var(--pink);text-align:center}
 #gate[hidden]{display:none}#gate h2{font-size:26px;line-height:1.3;margin:0}#gate p{margin:0;min-height:1.5em}#gate .row{width:min(320px,86vw)}#gate input{flex:1}#gate button{background:var(--beret);color:#fff}#app[inert]{visibility:hidden}
 </style>
@@ -57,11 +57,13 @@ button:active{transform:translateY(1px)}
   <h1>きなこのダンス</h1>
   <div id="load"><p id="loadmsg">きなこをよんでいます…</p></div>
 </div>
-<div id="words"><p id="lnow"><span id="kara"></span></p><p id="lnext"></p></div>
+<div id="words"><p id="lnow"><span id="lrow"><span id="lprev"></span><span id="kara"></span><span id="lnext1"></span><span id="lnext2"></span></span></p></div>
 <main id="desk">
   <div class="row"><button id="play" type="button">再生</button><button id="tap" type="button">曲に合わせてタップ<span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div>
   <form class="row" id="find"><input id="q" type="text" autocomplete="off" placeholder="リンクか曲名" aria-label="YouTube Musicの曲のリンク、またはさがす曲名"><button id="go">読みこむ</button><button id="seek" type="button">検索</button></form>
-  <p id="note" role="status">曲のリンクを貼って「読みこむ」。曲名を入れて「検索」すると、YouTube Musicが開きます。</p>
+  <p id="note" role="status">曲名を入れて「検索」。曲のリンクを貼って「読みこむ」でも使えます。</p>
+  <form id="keybox" hidden><p id="keymsg" role="status"></p><div class="row"><input id="key" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza…" aria-label="検索キー"><button>登録</button></div><details><summary>検索キーの作り方（無料）</summary><ol><li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3のページ</a>をGoogleアカウントで開き、プロジェクトを作って「有効にする」を押す</li><li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">認証情報のページ</a>で「認証情報を作成」から「APIキー」を選ぶ</li><li>キーの制限で、ウェブサイトに「https://chobi1725.github.io/*」、APIに「YouTube Data API v3」を選んで保存する</li><li>できたキーをコピーして、上の欄に貼って「登録」を押す</li></ol></details><button id="keydrop" type="button">登録したキーを消す</button></form>
+  <section id="found" hidden aria-label="検索結果"><div class="row"><b>YouTubeの検索結果</b><button id="fclose" type="button">閉じる</button></div><div id="hits"></div></section>
   <div class="row" id="moves" role="group" aria-label="踊り"></div>
   <div class="row" id="tempo"><button id="less" type="button" aria-label="BPMを1下げる">−1</button><input id="bpm" type="text" inputmode="decimal" placeholder="－" aria-label="BPM"><label for="bpm">BPM</label><button id="more" type="button" aria-label="BPMを1上げる">＋1</button><button id="half" type="button">半分</button><button id="twice" type="button">2倍</button></div>
   <h2>ステージ</h2>
@@ -74,7 +76,8 @@ button:active{transform:translateY(1px)}
   <div class="row" id="lmove"><button id="learly" type="button">0.5秒早く</button><output id="lshift">±0.0秒</output><button id="llate" type="button">0.5秒遅く</button></div>
   <h2>覚えている曲</h2>
   <div id="old"></div>
-  <small>曲はYouTubeの再生画面で流れます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>）。曲のリンク、BPM、拍の位置は、この端末とページのURLにだけ残ります。歌詞はこの端末が<a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>から直接受けとって表示し、保存しません。そのため、曲名とアーティスト名を送ります。</small>
+  <div class="row"><button id="keyopen" type="button">検索キーの設定</button><a id="elsewhere" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Musicでさがす</a></div>
+  <small>検索の言葉はYouTubeに送られます。検索キーはこの端末にだけ残ります。曲はYouTubeの再生画面で流れます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>）。曲のリンク、BPM、拍の位置は、この端末とページのURLにだけ残ります。歌詞はこの端末が<a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>から直接受けとって表示し、保存しません。そのため、曲名とアーティスト名を送ります。</small>
 </main>
 <div id="tv"><p>ここに曲の動画が出ます</p><div id="player"></div></div>
 </div>
@@ -387,13 +390,45 @@ function open(id, given) {
   showBpm(); mark(); $('player').parentNode.classList.add('has'); if (ytReady) yt.cueVideoById(id); else screen(); note('「再生」を押してください。'); $('note').dataset.first = 1;
 }
 function idIn(text) { const m = /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/.exec(text); return m && /youtu\.?be/.test(text) ? m[1] : null; }
-$('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(), id = idIn(q); $('q').blur();
-  if (id) { open(id); $('q').value = ''; } else note(/[?&]list=|\/playlist|\/channel|\/browse/.test(q) ? 'プレイリストやアーティストのリンクは使えません。1曲ずつ「共有」からリンクをコピーしてください。' : q ? 'これは曲のリンクではないようです。曲名でさがすときは「検索」を押してください。' : 'YouTube Musicの「共有」でコピーした、曲のリンクを貼ってください。'); };
-$('seek').onclick = () => {                                      // the search itself happens in YouTube Music; its share link comes back here
-  const q = $('q').value.trim(); if (!q) { note('さがす曲名やアーティスト名を入れて、「検索」を押してください。'); $('q').focus(); return; } if (idIn(q)) { $('find').requestSubmit(); return; }
-  window.open('https://music.youtube.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener'); $('q').value = '';
-  note('YouTube Musicで曲を選び、「共有」からリンクをコピーして、下の欄に貼ってください。');
-};
+
+// ---- searching YouTube from this page, with a search key kept only in this browser
+const KEYAT = 'kinako-dance-search-key', asked = new Map(); let apiKey = ''; try { apiKey = localStorage.getItem(KEYAT) || ''; } catch { /* asked again next time */ }
+const words = s => new DOMParser().parseFromString(String(s || ''), 'text/html').documentElement.textContent;   // the service sends &amp; and the like
+function keyPanel(on, why) { $('keybox').hidden = !on; $('keymsg').textContent = why || '検索には、Googleで作った無料の「検索キー」が必要です。この端末に1回だけ登録します。'; $('keydrop').hidden = !apiKey; if (on) $('keybox').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+$('keybox').onsubmit = e => { e.preventDefault(); const k = $('key').value.trim(); if (!/^[\w-]{30,60}$/.test(k)) { $('keymsg').textContent = 'キーの形が正しくないようです。「AIza」で始まる長い文字を、そのまま貼ってください。'; return; }
+  apiKey = k; $('key').value = ''; try { localStorage.setItem(KEYAT, k); } catch { /* kept until the page closes */ } keyPanel(false); if ($('q').value.trim() && !idIn($('q').value)) seek(); else note('検索キーを登録しました。曲名を入れて「検索」を押してください。'); };
+$('keydrop').onclick = () => { apiKey = ''; try { localStorage.removeItem(KEYAT); } catch { /* nothing to remove */ } keyPanel(true, '検索キーを消しました。'); };
+$('keyopen').onclick = () => keyPanel($('keybox').hidden);
+const hideFound = () => { $('found').hidden = true; $('hits').replaceChildren(); };
+$('fclose').onclick = hideFound;
+let seeking = 0;
+async function seek() {
+  const q = $('q').value.trim(); if (!q) { note('さがす曲名やアーティスト名を入れて、「検索」を押してください。'); $('q').focus(); return; } if (idIn(q)) { open(idIn(q)); $('q').value = ''; return; }
+  $('elsewhere').href = 'https://music.youtube.com/search?q=' + encodeURIComponent(q); $('q').blur(); if (!apiKey) { keyPanel(true); return; }
+  keyPanel(false); const job = ++seeking; note('さがしています…');
+  try {
+    let list = asked.get(q);
+    if (!list) {
+      const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({part: 'snippet', type: 'video', videoEmbeddable: 'true', videoCategoryId: '10', maxResults: '10', regionCode: 'JP', relevanceLanguage: 'ja', q, key: apiKey}), {signal: AbortSignal.timeout?.(15000)});
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw {why: [j.error?.message, ...(j.error?.errors || []).map(x => x.reason), ...(j.error?.details || []).map(x => x.reason)].join(' '), status: r.status};
+      list = (j.items || []).filter(x => /^[\w-]{11}$/.test(x.id?.videoId || '')).map(x => ({id: x.id.videoId, title: words(x.snippet?.title), by: words(x.snippet?.channelTitle).replace(/ - Topic$/, ''), pic: x.snippet?.thumbnails?.default?.url})); asked.set(q, list);
+    }
+    if (job !== seeking) return; if (!list.length) { hideFound(); note('見つかりませんでした。言葉を変えて試してください。'); return; }
+    $('hits').replaceChildren(...list.map(s => { const b = document.createElement('button'), i = document.createElement('img'), t = document.createElement('span'), n = document.createElement('b'), a = document.createElement('i'); b.type = 'button'; i.alt = ''; i.loading = 'lazy'; if (/^https:\/\/i\d*\.ytimg\.com\//.test(s.pic || '')) i.src = s.pic; n.textContent = s.title; a.textContent = s.by; t.append(n, a); b.append(i, t);
+      b.onclick = () => { hideFound(); $('q').value = ''; open(s.id); scrollTo({top: 0, behavior: 'smooth'}); }; return b; }));
+    $('found').hidden = false; note('曲を選んでください。');
+  } catch (e) {
+    if (job !== seeking) return; hideFound(); const w = String(e?.why || ''); console.warn('search', e?.status, w || e?.message);
+    if (/quota|rateLimit/i.test(w)) note('今日の検索できる回数（1日100回ほど）を使いきりました。リンクを貼る方法は使えます。');
+    else if (/API[ _]?KEY[ _]?(not[ _]valid|invalid)|expired/i.test(w)) { note('検索できませんでした。'); keyPanel(true, '検索キーが正しくありません。コピーしなおして登録してください。'); }
+    else if (/accessNotConfigured|SERVICE_DISABLED|has not been used/i.test(w)) { note('検索できませんでした。'); keyPanel(true, 'GoogleでYouTube Data API v3が「有効」になっていません。有効にして数分待ってから、もう一度試してください。'); }
+    else if (/referr?er|API_KEY_SERVICE_BLOCKED|blocked/i.test(w)) { note('検索できませんでした。'); keyPanel(true, 'キーの制限の設定で止められています。ウェブサイトは「https://chobi1725.github.io/*」、APIは「YouTube Data API v3」になっているか確かめてください。'); }
+    else note('検索できませんでした。通信を確かめて、もう一度試してください。');
+  }
+}
+$('seek').onclick = seek;
+$('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(), id = idIn(q);
+  if (id) { $('q').blur(); hideFound(); open(id); $('q').value = ''; } else if (/^https?:|[?&]list=|\/playlist|\/channel|\/browse/.test(q)) note('プレイリストやアーティストのリンクは使えません。1曲ずつ「共有」からリンクをコピーしてください。'); else seek(); };
 
 // ---- lyrics: fetched by the viewer's own browser for the song that is open, shown line by line, never stored
 const WORDS = [
@@ -466,18 +501,17 @@ const showShift = () => { $('lshift').textContent = `${L10N.shift > 0 ? '＋' : 
 const shiftBy = d => { L10N.shift = clamp(L10N.shift + d, -60000, 60000); heard = null; showShift(); if (M.id) remember(); };
 $('learly').onclick = () => shiftBy(-500); $('llate').onclick = () => shiftBy(500);
 $('lfind').onsubmit = e => { e.preventDefault(); const q = $('lq').value.trim(); $('lq').blur(); if (!M.id) lsay('先に、曲のリンクを貼ってください。'); else if (q) findLyrics(q); };
-function sing(t) {                                               // karaoke: the line being sung is coloured from left to right, the next one waits below
+function sing(t) {                                               // karaoke: all lines stand side by side in one row that runs left, so the word being sung stays in one place
   let i = -1; const L = L10N.lines, x = t - L10N.shift; if (L.length && $('lsee').checked) { let a = 0, z = L.length; while (a < z) { const m = a + z >> 1; L[m][0] <= x + 120 ? a = m + 1 : z = m; } i = a - 1; } else i = -3;
-  const s = $('kara');
-  if (i !== L10N.at) { L10N.at = i; const text = i < 0 ? '' : L[i][1]; s.textContent = s.dataset.t = i === -3 ? '' : text || '♪'; $('lnext').textContent = i === -3 ? '' : L[i + 1]?.[1] || ''; $('words').classList.toggle('on', i !== -3); L10N.done = -1; fitLine(); }
-  if (i < 0 || !L[i][1]) { if (L10N.done !== 0) { L10N.done = 0; s.style.setProperty('--p', '0%'); s.style.transform = ''; } return; }
-  const p = part(L, i, x); if (Math.abs(p - L10N.done) < .003) return; L10N.done = p; s.style.setProperty('--p', (p * 100).toFixed(1) + '%');
-  s.style.transform = L10N.over > 0 ? `translateX(${-clamp(p * L10N.wide - L10N.room * .45, 0, L10N.over).toFixed(1)}px)` : '';
+  const s = $('kara'), line = n => L[n] ? L[n][1] || '♪' : '';
+  if (i !== L10N.at) { L10N.at = i; $('words').classList.toggle('on', i !== -3); s.textContent = s.dataset.t = i === -3 ? '' : line(i) || '♪'; $('lprev').textContent = i > 0 ? line(i - 1) : ''; for (const n of [1, 2]) $('lnext' + n).textContent = i === -3 ? '' : line(i + n); L10N.done = -1; fitLine(); }
+  if (i === -3) return;
+  const from = i < 0 ? 0 : L[i][0], to = L[i + 1]?.[0] ?? from + 5000, p = i >= 0 && L[i][1] ? part(L, i, x) : clamp((x - from) / Math.max(1, to - from), 0, 1);   // no words: the note simply runs by
+  if (Math.abs(p - L10N.done) < .0005) return; L10N.done = p; s.style.setProperty('--p', (p * 100).toFixed(1) + '%');
+  $('lrow').style.transform = `translateX(${(L10N.head - L10N.left - p * L10N.wide).toFixed(1)}px)`;
 }
-function fitLine() {                                             // one line only: smaller letters first, and a very long line slides sideways
-  const s = $('kara'), box = $('lnow'), big = innerWidth >= 800 ? 36 : 24, small = innerWidth >= 800 ? 26 : 18; s.style.fontSize = big + 'px'; s.style.transform = '';
-  const room = box.clientWidth, w = s.offsetWidth; if (w > room) s.style.fontSize = Math.max(small, Math.floor(big * room / w * 10) / 10) + 'px';
-  L10N.room = room; L10N.wide = s.offsetWidth; L10N.over = L10N.wide - room; box.style.justifyContent = L10N.over > 0 ? 'flex-start' : 'center';
+function fitLine() {                                             // wide includes the gap after the line, so the row does not jump when the next line takes over
+  const s = $('kara'); L10N.left = s.offsetLeft; L10N.wide = $('lnext1').offsetLeft - s.offsetLeft; L10N.head = $('lnow').clientWidth * .35;
 }
 addEventListener('resize', () => { L10N.at = -2; });
 function listen(t) {                                             // t: the song's time; starts a gesture when its word comes by
