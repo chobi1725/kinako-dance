@@ -206,7 +206,7 @@ function shave(g) {                                            // round the mout
   }
 }
 function fur(d, look, kind, pivot) {
-  const base = geometry(d, pivot); if (d.name === 'Head') shave(base);
+  const base = d.shape || geometry(d, pivot); if (d.name === 'Head') shave(base);
   const g = new T.InstancedBufferGeometry(); g.index = base.index; Object.assign(g.attributes, base.attributes);
   g.setAttribute('layer', new T.InstancedBufferAttribute(Float32Array.from({length: LAYERS}, (_, i) => i / (LAYERS - 1)), 1));
   g.instanceCount = LAYERS;
@@ -644,6 +644,8 @@ function soften(d, spins) {                                    // rounds off the
     out.arm = limb('arm', 3); out.leg = limb('leg', 2); return out; };
 }
 DANCE[3] = soften(DANCE[3], true); for (const i of [11, 14, 15]) DANCE[i] = soften(DANCE[i]);
+const tail = new T.Group(); tail.position.set(0, .76, .34); tail.rotation.order = 'ZYX'; trunk.add(tail);
+{ const g = new T.SphereGeometry(.30, 28, 20), n = g.attributes.position.count; g.setAttribute('crease', new T.BufferAttribute(new Uint8Array(n), 1, true)); g.setAttribute('fur', new T.BufferAttribute(new Uint8Array(n).fill(255), 1, true)); tail.add(fur({shape: g}, 'ear', 0, [0, 0, 0])); }
 const weight = DANCE.map(() => 0);
 const auto = b => { const o = M.bpm < 90 ? [0, 15, 11, 6, 16, 12, 5, 1] : M.bpm < 140 ? [1, 4, 14, 7, 6, 10, 2, 12, 5, 11, 3, 8, 15] : [8, 2, 14, 9, 7, 13, 4, 1, 5, 12]; return o[mod(Math.floor(b / 16), o.length)]; };
 const prev = new T.Vector3(), vel = new T.Vector3(), swing = new T.Vector3(), qi = new T.Quaternion();
@@ -669,6 +671,7 @@ function posture(b, dt, now) {
     arms[k].position.set(.74 * k, .09, 1.38); arms[k].rotation.set(rad(A[k][0] + 1.5 * breath), rad(-k * A[k][1]), rad(-k * A[k][2]));
     legs[k].position.set(.38 * k, .05, .80 + L[k][1]); legs[k].rotation.set(rad(L[k][0]), 0, 0);
   }
+  tail.rotation.z = rad(16) * Math.sin(2 * Math.PI * b) * Math.min(1, weight.reduce((p, q) => p + q, 0));
   root.position.set(0, 0, 0); root.updateMatrixWorld(true);
   let low = 9; for (const k of [-1, 1]) for (const p of FEET) low = Math.min(low, v3.set(p[0], p[1] - .05, p[2] - .80).applyMatrix4(legs[k].matrixWorld).z);
   root.position.set(SPOT.x + Math.cos(FACE) * P.x, SPOT.y + Math.sin(FACE) * P.x, .03 - low + P.hop); root.updateMatrixWorld(true);
