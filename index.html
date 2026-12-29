@@ -350,6 +350,7 @@ function tapped(wall) {
   if (c < 4) { note(base ? 'そのままタップをつづけてください。' : `そのままタップをつづけてください（${c}/32）。`); return; }
   const f = fit(taps), b = 60000 / f.step; if (b < 30 || b > 260) return;
   const k = base && [1, 2, .5].find(k => base.bpm * k >= BPM[0] && base.bpm * k <= BPM[1] && Math.abs(b / (base.bpm * k) - 1) < (c < 8 ? .04 : .015));
+  if (base && base.t0 !== null && !k && c < 12) { note(`そのままタップをつづけてください（${c}/12）。`); return; }   // a few uneven taps must not throw away a tempo already found
   let bpm = b, q = 220 / (c ** 1.5 * f.step);                     // q: how far off the BPM may still be, as a share of it
   if (k) {
     bpm = base.bpm * k; q = base.q;
