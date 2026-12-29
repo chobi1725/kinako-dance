@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
 #stage{height:max(250px,calc(100dvh - 436px))}
-#tv{height:204px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv iframe{width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
+#tv{height:204px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv{position:relative}#tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
 small{font-size:13px;line-height:1.5}small a{color:var(--beret)}h2{font-size:15px;margin:4px 0 -4px}
 #stage{position:relative;background:var(--pink);overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline-offset:-4px}
@@ -238,12 +238,15 @@ function follow() {                                              // called every
   M.on = song.run && M.known;
 }
 const FAIL = {2: 'リンクの形が正しくないようです。', 100: 'この動画は見つからないか、非公開です。', 101: 'この曲は、ほかのサイトでの再生が禁止されています。別の動画（公式MVなど）のリンクを試してください。', 153: 'YouTubeがこのページを確認できず、再生できませんでした。'}; FAIL[150] = FAIL[101];
-window.onYouTubeIframeAPIReady = () => {
-  yt = new YT.Player('player', {width: '100%', height: '100%', videoId: M.id || undefined, playerVars: {playsinline: 1, rel: 0, origin: location.origin}, events: {
-    onReady: () => { ytReady = true; if (M.id) yt.cueVideoById(M.id); },
+function screen() {                                              // the player is made with the first song: YouTube refuses one without a video
+  if (!M.id || yt || !window.YT?.Player) return;
+  const made = M.id;
+  yt = new YT.Player('player', {width: '100%', height: '100%', videoId: M.id, playerVars: {playsinline: 1, rel: 0, origin: location.origin}, events: {
+    onReady: () => { ytReady = true; if (M.id !== made) yt.cueVideoById(M.id); },
     onStateChange: () => { const n = yt.getVideoData?.()?.title; if (typeof n === 'string' && n && M.id && n !== M.name) { M.name = n.slice(0, 80); if (M.known) remember(); } },
     onError: e => note(FAIL[e.data] || 'この曲を再生できませんでした。別のリンクを試してください。')}});
-};
+}
+window.onYouTubeIframeAPIReady = screen;
 const api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; api.onerror = () => note('YouTubeの再生画面を読みこめませんでした。通信を確かめて、ページを開きなおしてください。'); document.head.append(api);
 
 // ---- the beat, counted in the song's time: pausing, seeking or changing speed cannot shift it
@@ -308,7 +311,7 @@ function remember() {
 listOld();
 function open(id, given) {
   const s = given || old.find(s => s.id === id); taps = []; Object.assign(M, {id, name: s?.name || '', known: !!s, tied: !!s, bpm: s ? s.bpm : 120, q: s?.q > 0 && s.q < .1 ? s.q : .006, t0: s ? s.t0 : 0});
-  showBpm(); mark(); $('player').parentNode.classList.add('has'); if (ytReady) yt.cueVideoById(id); note('再生画面の▶を押してください。'); $('note').dataset.first = 1;
+  showBpm(); mark(); $('player').parentNode.classList.add('has'); if (ytReady) yt.cueVideoById(id); else screen(); note('再生画面の▶を押してください。'); $('note').dataset.first = 1;
 }
 function idIn(text) { const m = /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/.exec(text); return m && /youtu\.?be/.test(text) ? m[1] : null; }
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(), id = idIn(q); $('q').blur();
