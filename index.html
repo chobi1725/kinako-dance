@@ -12,13 +12,13 @@
 :root{color-scheme:light;--pink:#ee819f;--ink:#46305c;--paper:#fff8ee;--line:#e4d3dc;--beret:#7a4da3;--sun:#ffd65c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
-#app{display:grid}#stage{height:max(230px,calc(100svh - 64px - 196px))}
+#app{display:grid}#stage{height:max(230px,calc(100svh - 72px - 196px))}
 main#desk{align-content:start}
-#words{min-height:64px;padding:8px 16px;background:var(--ink);color:#fff8ee;text-align:center;display:grid;align-content:center;gap:2px}#words p{margin:0;overflow-wrap:anywhere;text-wrap:balance}#lnow{font-size:18px;font-weight:700;line-height:1.35;color:var(--sun)}#lnext{font-size:13px;line-height:1.35;opacity:.8}#words:not(.on)::before{content:"歌詞はここに出ます";font-size:14px;opacity:.75}
+#words{height:72px;padding:6px 16px;background:var(--ink);color:#fff8ee;text-align:center;display:grid;align-content:center;gap:2px}#words p{margin:0;overflow-wrap:anywhere;text-wrap:balance}#lnow{display:flex;overflow:hidden;font-weight:700;line-height:1.35}#lnow:has(#kara:empty){display:none}#kara{position:relative;flex:none;white-space:nowrap;color:#fff8ee}#kara::after{content:attr(data-t);position:absolute;inset:0;color:var(--sun);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}#lnext{font-size:13px;line-height:1.35;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#words:not(.on)::before{content:"歌詞はここに出ます";font-size:14px;opacity:.75}
 #find button{padding:0 11px}
 #play{background:var(--beret);color:#fff;min-height:58px;width:112px;padding:0}
 #tv{height:202px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv{position:relative}#tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
-#moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#desk #moves button{font-size:clamp(12px,3.5vw,14px);letter-spacing:-.05em;padding:0}.lon{min-height:40px;font-size:15px}.lon input{width:22px;height:22px;min-height:0;accent-color:var(--beret)}#lnote{margin:0;font-size:14px}#lq{flex:1}#lmove button{flex:1}#lshift{width:76px;text-align:center;font-weight:700}
+#looks,#moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#looks button{flex:1;min-height:44px}#looks [aria-pressed=true]{background:var(--beret);color:#fff}#desk #looks button,#desk #moves button{font-size:clamp(12px,3.5vw,14px);letter-spacing:-.05em;padding:0}.lon{min-height:40px;font-size:15px}.lon input{width:22px;height:22px;min-height:0;accent-color:var(--beret)}#lnote{margin:0;font-size:14px}#lq{flex:1}#lmove button{flex:1}#lshift{width:76px;text-align:center;font-weight:700}
 small{font-size:13px;line-height:1.5}small a{color:var(--beret)}h2{font-size:15px;margin:4px 0 -4px}
 #stage{position:relative;background:var(--pink);overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline-offset:-4px}
@@ -44,7 +44,7 @@ button:active{transform:translateY(1px)}
 #tap{flex:1;min-height:62px;font-size:18px;background:var(--sun)}
 #dots{display:flex;gap:6px;justify-content:center;margin-top:3px}#dots i{width:9px;height:9px;border-radius:50%;background:#46305c33}#dots i.on{background:var(--ink)}
 #stop{min-height:62px;width:84px;padding:0}
-@media(min-width:800px){#app{height:100dvh;min-height:540px;grid-template:minmax(0,1fr) auto 248px/minmax(0,1fr) 440px}#stage{grid-area:1/1/3/2;height:auto}#words{grid-area:3/1;min-height:0;align-content:center}#lnow{font-size:30px}#lnext{font-size:18px}main#desk{grid-area:1/2/3/3;overflow-y:auto;padding:20px 24px}#tv{grid-area:3/2;height:248px}}
+@media(min-width:800px){#app{height:100dvh;min-height:540px;grid-template:minmax(0,1fr) auto 248px/minmax(0,1fr) 440px}#stage{grid-area:1/1/3/2;height:auto}#words{grid-area:3/1;height:auto;align-content:center}#lnext{font-size:18px}main#desk{grid-area:1/2/3/3;overflow-y:auto;padding:20px 24px}#tv{grid-area:3/2;height:248px}}
 #gate{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:var(--pink);text-align:center}
 #gate[hidden]{display:none}#gate h2{font-size:26px;line-height:1.3;margin:0}#gate p{margin:0;min-height:1.5em}#gate .row{width:min(320px,86vw)}#gate input{flex:1}#gate button{background:var(--beret);color:#fff}#app[inert]{visibility:hidden}
 </style>
@@ -57,13 +57,15 @@ button:active{transform:translateY(1px)}
   <h1>きなこのダンス</h1>
   <div id="load"><p id="loadmsg">きなこをよんでいます…</p></div>
 </div>
-<div id="words"><p id="lnow"></p><p id="lnext"></p></div>
+<div id="words"><p id="lnow"><span id="kara"></span></p><p id="lnext"></p></div>
 <main id="desk">
   <div class="row"><button id="play" type="button">再生</button><button id="tap" type="button">曲に合わせてタップ<span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div>
   <form class="row" id="find"><input id="q" type="text" autocomplete="off" placeholder="リンクか曲名" aria-label="YouTube Musicの曲のリンク、またはさがす曲名"><button id="go">読みこむ</button><button id="seek" type="button">検索</button></form>
   <p id="note" role="status">曲のリンクを貼って「読みこむ」。曲名を入れて「検索」すると、YouTube Musicが開きます。</p>
   <div class="row" id="moves" role="group" aria-label="踊り"></div>
   <div class="row" id="tempo"><button id="less" type="button" aria-label="BPMを1下げる">−1</button><input id="bpm" type="text" inputmode="decimal" placeholder="－" aria-label="BPM"><label for="bpm">BPM</label><button id="more" type="button" aria-label="BPMを1上げる">＋1</button><button id="half" type="button">半分</button><button id="twice" type="button">2倍</button></div>
+  <h2>ステージ</h2>
+  <div class="row" id="looks" role="group" aria-label="ステージの見た目"></div>
   <h2>歌詞</h2>
   <label class="row lon"><input id="lsee" type="checkbox" checked>歌詞を表示する</label>
   <label class="row lon"><input id="lon" type="checkbox" checked>歌詞の言葉でしぐさをする</label>
@@ -237,27 +239,55 @@ function build(list) {
 
 // ---- the stage: sunburst behind, light-up floor under her
 const burst = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({depthTest: false, depthWrite: false,
-  uniforms: {mid: {value: new T.Vector2()}, ratio: {value: 1}, spin: {value: 0}, hit: {value: 0}},
+  uniforms: {mid: {value: new T.Vector2()}, ratio: {value: 1}, spin: {value: 0}, hit: {value: 0}, time: {value: 0}, look: {value: 0}},
   vertexShader: 'varying vec2 p; void main(){ p=position.xy; gl_Position=vec4(position.xy,1.,1.); }',
-  fragmentShader: `varying vec2 p; uniform vec2 mid; uniform float ratio,spin,hit;
-    void main(){ vec2 d=(p-mid)*vec2(ratio,1.); float a=atan(d.y,d.x)*24./6.28318+spin, f=abs(fract(a)-.5)-.25, w=fwidth(d.x)*3.8/max(length(d),.02);
-      float ray=smoothstep(-w,w,f), disc=1.-smoothstep(0.,.012,length(d)-(.80+.05*hit));
-      vec3 c=mix(vec3(.933,.506,.624),vec3(.957,.604,.698),ray); c=mix(c,mix(vec3(.984,.741,.784),vec3(1.,.80,.80),hit),disc); gl_FragColor=vec4(c,1.); }`}));
+  fragmentShader: `varying vec2 p; uniform vec2 mid; uniform float ratio,spin,hit,time; uniform int look;
+    float rnd(vec2 v){ return fract(sin(dot(v,vec2(12.99,78.23)))*43758.55); }
+    vec3 hex(float r,float g,float b){ return vec3(r,g,b)/255.; }
+    float disc(vec2 d,float r){ return 1.-smoothstep(0.,.012,length(d)-r); }
+    float puffs(vec2 d,float n,float r,float seed){ float a=0.; float i=floor(d.x*n); for(float k=-1.;k<=1.;k++){ float c=i+k, s=r*(.7+.6*rnd(vec2(c,seed))); a=max(a,disc(vec2(d.x-(c+.5)/n,d.y-(rnd(vec2(c,seed+3.))-.5)*r*.7),s)); } return a; }
+    vec3 pop(vec2 d){ float a=atan(d.y,d.x)*24./6.28318+spin, f=abs(fract(a)-.5)-.25, w=fwidth(d.x)*3.8/max(length(d),.02); vec3 c=mix(hex(238.,129.,159.),hex(244.,154.,178.),smoothstep(-w,w,f)); return mix(c,mix(hex(251.,189.,200.),hex(255.,204.,204.),hit),disc(d,.80+.05*hit)); }
+    vec3 live(vec2 d){ vec3 c=mix(hex(62.,30.,96.),hex(24.,14.,44.),smoothstep(-.8,1.1,d.y)); for(float i=0.;i<5.;i++){ vec2 o=vec2((i-2.)*.55,1.45); float an=(sin(time*.8+i*2.1)*.32)-(i-2.)*.16; vec2 dir=vec2(sin(an),-cos(an)), q=d-o; float l=dot(q,dir), s=abs(q.x*dir.y-q.y*dir.x); vec3 col=i<1.?hex(255.,92.,150.):i<2.?hex(90.,200.,255.):i<3.?hex(255.,214.,92.):i<4.?hex(150.,255.,190.):hex(190.,120.,255.); c+=col*(1.-smoothstep(.02,.05+l*.13,s))*step(0.,l)*(.24+.16*hit)*(1.15-.35*l); }
+      vec2 g=vec2(d.x*7.,(d.y-.92)*7.); c+=hex(255.,230.,170.)*disc((fract(g)-.5)/7.,.03+.012*hit)*step(abs(g.y),.5)*.9; return c; }
+    vec3 night(vec2 d){ vec3 c=mix(hex(92.,84.,170.),hex(22.,26.,74.),smoothstep(-.7,1.,d.y)); vec2 g=d*8., i=floor(g); float k=rnd(i); vec2 o=vec2(rnd(i+3.),rnd(i+7.))*.6-.3; c+=hex(255.,240.,200.)*step(.55,k)*disc((fract(g)-.5-o)/8.,.006+.012*rnd(i+1.))*(.55+.45*sin(time*2.+k*40.)); c=mix(c,hex(255.,240.,190.),disc(d-vec2(0.,.05),.74+.03*hit)); c=mix(c,hex(246.,224.,164.),max(disc(d-vec2(-.42,.36),.13),max(disc(d-vec2(.46,-.08),.09),disc(d-vec2(.34,.48),.06)))); return c; }
+    vec3 sea(vec2 d){ vec3 c=mix(hex(18.,104.,160.),hex(120.,214.,226.),smoothstep(-.9,1.1,d.y)); float s=sin((d.x+d.y*.35)*7.+time*.35)*sin((d.x+d.y*.35)*3.1-time*.2); c+=vec3(.12,.14,.12)*smoothstep(.15,.9,s)*smoothstep(-.7,.9,d.y); for(float k=0.;k<3.;k++){ float x=d.x+k*.9-.9; float w=.05*sin(d.y*7.+time*1.3+k*2.); float h=-.15+.25*sin(k*5.); c=mix(c,hex(24.,136.,130.),(1.-smoothstep(.035,.045,abs(abs(x)-.62-w)))*step(d.y,h)*step(.01,k+1.)); } return mix(c,hex(176.,236.,236.),disc(d,.72+.04*hit)*.55); }
+    vec3 sakura(vec2 d){ vec3 c=mix(hex(255.,236.,240.),hex(168.,216.,242.),smoothstep(-.6,1.,d.y)); c=mix(c,hex(255.,250.,246.),disc(d,.74+.03*hit)*.8); float y=.88-.32*abs(d.x); c=mix(c,hex(244.,140.,176.),max(puffs(d-vec2(0.,y+.02),4.,.20,1.),step(y,d.y))); c=mix(c,hex(255.,178.,204.),puffs(d-vec2(.09,y+.16),4.5,.17,5.)); return mix(c,hex(255.,212.,226.),puffs(d-vec2(.03,y+.34),5.,.15,9.)); }
+    vec3 snow(vec2 d){ vec3 c=mix(hex(226.,240.,250.),hex(104.,160.,210.),smoothstep(-.5,1.1,d.y)); c=mix(c,hex(240.,248.,255.),disc(d-vec2(0.,.05),.72+.03*hit)*.75); float hill=-.12+.09*sin(d.x*2.3+1.); float i=floor(d.x*3.6), x=fract(d.x*3.6)-.5, h=.30+.22*rnd(vec2(i,2.)), y=d.y-(hill-.05); float w=(1.-y/h)*.42*(.72+.28*(1.-fract(y/h*3.))); if(y>0.&&y<h) c=mix(c,mix(hex(58.,122.,116.),hex(240.,250.,255.),smoothstep(.72,.8,fract(y/h*3.+.0))*.85),1.-smoothstep(-.02,.02,abs(x)-w)); return mix(c,hex(250.,253.,255.),1.-smoothstep(-.006,.006,d.y-hill)); }
+    vec3 candy(vec2 d){ float s=fract((d.x+d.y)*2.6+spin*.5), w=fwidth(d.x+d.y)*2.6; vec3 c=mix(hex(152.,226.,206.),hex(190.,240.,224.),smoothstep(.5-w,.5+w,s)*(1.-smoothstep(1.-w,1.,s))); float r=.80+.04*hit, a=atan(d.y,d.x); float edge=r+.035*abs(sin(a*12.)); c=mix(c,hex(255.,250.,240.),disc(d,edge+.03)); c=mix(c,hex(255.,186.,204.),disc(d,edge-.03)); vec2 g=d*6.5, i=floor(g); float k=rnd(i); vec3 sp=k<.33?hex(255.,240.,150.):k<.66?hex(255.,255.,255.):hex(150.,214.,240.); vec2 q=fract(g)-.5; float an=k*6.28; q=vec2(q.x*cos(an)-q.y*sin(an),q.x*sin(an)+q.y*cos(an)); return mix(c,sp,(1.-smoothstep(.06,.08,length(vec2(max(abs(q.x)-.12,0.),q.y))))*disc(d,edge-.10)); }
+    vec3 dusk(vec2 d){ float h=-.10; vec3 c=mix(hex(255.,190.,110.),hex(238.,96.,122.),smoothstep(h,.65,d.y)); c=mix(c,hex(112.,66.,150.),smoothstep(.55,1.25,d.y)); float sun=disc(d-vec2(0.,.12),.72+.03*hit); float cut=smoothstep(.0,.02,fract(d.y*7.)-.16-.30*smoothstep(.45,-.2,d.y)); c=mix(c,mix(hex(255.,120.,110.),hex(255.,226.,120.),smoothstep(-.4,.7,d.y)),sun*max(cut,step(.42,d.y))); if(d.y<h){ c=mix(hex(196.,74.,122.),hex(94.,52.,128.),smoothstep(h,-1.,d.y)); float r=sin(d.y*70.+time*1.6)*.5+.5; c=mix(c,hex(255.,196.,120.),step(.62,r)*(1.-smoothstep(.25,.62,abs(d.x)+.12*sin(d.y*23.)))*.8); } return c; }
+    vec3 bow(vec2 d){ vec3 c=mix(hex(214.,242.,255.),hex(104.,190.,240.),smoothstep(-.4,1.1,d.y)); float r=length(d-vec2(0.,-.25)), k=(r-.86)/.055; if(k>0.&&k<6.) { float i=floor(k); c=i<1.?hex(178.,140.,226.):i<2.?hex(120.,170.,240.):i<3.?hex(134.,218.,160.):i<4.?hex(255.,226.,110.):i<5.?hex(255.,176.,104.):hex(248.,128.,140.); } c=mix(c,hex(255.,255.,255.),max(puffs(d-vec2(time*.012,-.22),2.6,.20,2.),step(d.y,-.24))); c=mix(c,hex(255.,255.,255.),puffs(d-vec2(-time*.02,.86),1.3,.10,8.)*.9); return c; }
+    void main(){ vec2 d=(p-mid)*vec2(ratio,1.)/max(.72,min(1.,ratio*1.02)); vec3 c=look==0?pop(d):look==1?live(d):look==2?night(d):look==3?sea(d):look==4?sakura(d):look==5?snow(d):look==6?candy(d):look==7?dusk(d):bow(d); gl_FragColor=vec4(min(c,vec3(1.)),1.); }`}));
 burst.frustumCulled = false; burst.renderOrder = -10; scene.add(burst);
 const R = 3.7;
-const floor = new T.Mesh(new T.CircleGeometry(R, 96), new T.ShaderMaterial({uniforms: {...shared, beat: {value: 0}, live: {value: 0}},
+const floor = new T.Mesh(new T.CircleGeometry(R, 96), new T.ShaderMaterial({uniforms: {...shared, beat: {value: 0}, live: {value: 0}, pat: {value: 0}, A: {value: new T.Vector3()}, B: {value: new T.Vector3()}, G: {value: new T.Vector3()}, H: {value: new T.Vector3()}, I: {value: new T.Vector3()}},
   vertexShader: 'varying vec2 u; varying vec3 p; void main(){ u=position.xy; vec4 q=modelMatrix*vec4(position,1.); p=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }',
-  fragmentShader: SHADE + `varying vec2 u; varying vec3 p; uniform float beat,live;
+  fragmentShader: SHADE + `varying vec2 u; varying vec3 p; uniform float beat,live; uniform int pat; uniform vec3 A,B,G,H,I;
     float rnd(vec3 v){ return fract(sin(dot(v,vec3(12.99,78.23,37.72)))*43758.55); }
-    void main(){ float r=length(u)/${R.toFixed(1)}*3.6, ring=floor(r), n=ring<1.?6.:ring*8.+4., a=fract(atan(u.y,u.x)/6.28318+1.)*n, id=floor(a);
-      float gap=min(min(fract(r),1.-fract(r))*1.03,min(fract(a),1.-fract(a))*r*6.28318/n), px=fwidth(r), tile=smoothstep(.03,.03+px*1.5,gap);
-      float k=rnd(vec3(ring,id,floor(beat))), on=step(.62,k)*exp(-2.2*fract(beat))*live;
-      vec3 c=mod(ring+id,2.)<1.?vec3(.80,.74,.94):vec3(.90,.86,.98); vec3 lit=k>.86?vec3(1.,.62,.72):vec3(1.,.86,.42);
-      c=mix(vec3(.62,.50,.76),mix(c,lit,on),tile); if(r>3.42) c=vec3(1.,.97,.92);
+    void main(){ float r=length(u)/${R.toFixed(1)}*3.6, ang=fract(atan(u.y,u.x)/6.28318+1.), ring, id, gap; vec2 q=u/${R.toFixed(1)}*3.6;
+      if(pat==0){ ring=floor(r); float n=ring<1.?6.:ring*8.+4., a=ang*n; id=floor(a); gap=min(min(fract(r),1.-fract(r))*1.03,min(fract(a),1.-fract(a))*r*6.28318/n); }
+      else if(pat==1){ vec2 g=q*1.15+.5, f=fract(g); ring=floor(g.x)+20.; id=floor(g.y)+20.; gap=min(min(f.x,1.-f.x),min(f.y,1.-f.y))/1.15; }
+      else if(pat==2){ ring=floor(r*1.7); id=0.; gap=min(fract(r*1.7),1.-fract(r*1.7))/1.7; }
+      else { float a=ang*16.; ring=r<1.1?0.:1.; id=ring<1.?0.:floor(a); gap=min(abs(r-1.1),ring<1.?1.:min(fract(a),1.-fract(a))*r*6.28318/16.); }
+      float px=fwidth(q.x)+fwidth(q.y), tile=smoothstep(.03,.03+px*1.2,gap);
+      float k=rnd(vec3(ring,id,floor(beat))), on=step(pat==2?.45:.62,k)*exp(-2.2*fract(beat))*live;
+      vec3 c=mod(ring+id,2.)<1.?A:B; vec3 lit=k>.84?I:H;
+      c=mix(G,mix(c,lit,on),tile); if(r>3.42) c=vec3(1.,.97,.92);
       gl_FragColor=vec4(dim(c,touch(p,vec3(0.,0.,1.))*(1.-.18*sunBlock(p))),1.); }`}));
 floor.position.set(SPOT.x, SPOT.y, 0); scene.add(floor);
 const rim = new T.Mesh(new T.CylinderGeometry(R, R, .45, 96, 1, true), new T.MeshBasicMaterial({color: '#7a4da3'})); rim.rotation.x = Math.PI / 2; rim.position.set(SPOT.x, SPOT.y, -.225); scene.add(rim);
-
+// ---- how each stage looks: backdrop, floor colours, what drifts in the air, and the colour of the title
+const LOOKS = [
+  ['ポップ', 0, 0, '#ccbdf0', '#e6dbfa', '#9e80c2', '#ffdb6b', '#ff9eb8', '#7a4da3', null, 0, '#46305c'],
+  ['ライブ', 1, 1, '#4a3a72', '#5d4a8a', '#2a1d48', '#ffd65c', '#ff5c96', '#e0508c', 'star', -.25, '#fff8ee'],
+  ['星空', 2, 3, '#6a68b8', '#7f7cc8', '#45438c', '#fff0b4', '#a8d8ff', '#3a3680', 'star', -.35, '#fff8ee'],
+  ['海の中', 3, 2, '#8edbd6', '#b8ece4', '#4fb0b8', '#ffffff', '#ffe08a', '#1f7f98', 'bubble', .7, '#0b3f5c'],
+  ['桜', 4, 3, '#ffd9e4', '#fff0f2', '#f2a3bd', '#ff9fbe', '#fff3a8', '#b8648a', 'petal', -.7, '#6b2d4c'],
+  ['雪', 5, 2, '#d6e8f5', '#eef6fc', '#a4c6e0', '#9fd2ff', '#ffffff', '#5f92be', 'dot', -.6, '#1f4468'],
+  ['お菓子', 6, 1, '#fff1d6', '#ffd3de', '#e8a585', '#ffe36e', '#9be0cf', '#a8623c', 'heart', -.4, '#5a2f1c'],
+  ['夕やけ', 7, 0, '#d987a6', '#ecae9e', '#8a4a86', '#ffe08a', '#ff8f6b', '#5e3480', null, 0, '#fff8ee'],
+  ['にじ', 8, 0, '#cdeefc', '#ffffff', '#8ccbe8', '#ffe36e', '#ffa9bd', '#4f9fd0', 'bubble', .4, '#1d4a6e']
+];
+const v3hex = h => { const c = parseInt(h.slice(1), 16); return new T.Vector3((c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255); };
 // ---- the YouTube player, and a smooth clock that follows the song's own time
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), BPM = [40, 240];
 const M = {bpm: 120, t0: 0, q: .006, known: false, tied: false, on: false, move: 0, id: null, name: ''};   // t0: a moment in the song, in ms, that lies on a beat
@@ -353,7 +383,7 @@ function remember() {
 listOld();
 function open(id, given) {
   const s = given || old.find(s => s.id === id); taps = []; Object.assign(M, {id, name: s?.name || '', known: !!s, tied: !!s, bpm: s ? s.bpm : 120, q: s?.q > 0 && s.q < .1 ? s.q : .006, t0: s ? s.t0 : 0});
-  Object.assign(L10N, {cues: [], lines: [], at: -2, shift: Number.isFinite(s?.shift) ? s.shift : 0, state: 'none'}); L10N.job++; act = heard = null; showShift(); $('lq').value = ''; lsay('再生すると、歌詞をさがします。');
+  Object.assign(L10N, {cues: [], lines: [], scenes: [], at: -2, shift: Number.isFinite(s?.shift) ? s.shift : 0, state: 'none'}); L10N.job++; act = heard = null; showShift(); $('lq').value = ''; lsay('再生すると、歌詞をさがします。');
   showBpm(); mark(); $('player').parentNode.classList.add('has'); if (ytReady) yt.cueVideoById(id); else screen(); note('「再生」を押してください。'); $('note').dataset.first = 1;
 }
 function idIn(text) { const m = /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/.exec(text); return m && /youtu\.?be/.test(text) ? m[1] : null; }
@@ -371,22 +401,40 @@ const WORDS = [
   ['cry', /泣|涙|悲し|哀し|寂し|淋し|さみし|さびし|切な|\bcry|\btears?\b|\blonely|\bsad\b/i], ['heart', /好き|大好|愛|恋|ハート|\blov(e|ing|er)|\bheart|\bkiss/i],
   ['jump', /跳|飛[びべぶんばぼ]|とびだ|ジャンプ|羽ばた|\bjump|\bfly/i], ['spin', /回[っるりれろ]|廻|巡[りるっ]|くるくる|ぐるぐる|まわ[るりっれ]|踊|ダンス|\bdanc|\bspin/i],
   ['sleep', /眠|おやすみ|夢|\bdream|\bsleep/i], ['smile', /笑|嬉し|うれし|楽し|幸せ|しあわせ|\bsmil|\bhappy|\blaugh/i],
-  ['sky', /空|星|月(?![曜日])|太陽|虹|光|輝|\bsky\b|\bstars?\b|\bmoon|\bsun\b|\blight|\bshin/i], ['reach', /手を|手が|掴|つかま|つかん|つかむ|届[けかくい]|抱[きい]|\bhands?\b|\breach|\bhold/i]
+  ['sing', /歌[うっいえおをが]|うた[うっをえ]|メロディ|口ずさ|\bsing|\bsong/i], ['run', /走[るっりれろ]|駆け|急[いぐご]|\brun/i], ['cheer', /頑張|がんば|負けない|負けな|勝[つちっ]|強く|勇気|\bfight|\bstrong|\bwin\b/i],
+  ['angry', /怒|嫌い|きらい|むかつ|許さな|壊[しせれ]|\bhate|\bangry|\bbreak/i], ['shy', /恥ずかし|照れ|ドキドキ|どきどき|ときめ|\bshy/i], ['pray', /願[いうっ]|祈[りるっ]|神様|奇跡|\bpray|\bwish|\bmiracle/i],
+  ['secret', /秘密|内緒|嘘|ウソ|\bsecret|\blies?\b/i], ['cold', /寒[いくさ]|雪|凍|冬|\bcold|\bsnow|\bwinter/i], ['hot', /熱[いくさ]|暑|燃え|炎|夏|\bfire|\bhot\b|\bburn|\bsummer/i],
+  ['rain', /雨|濡れ|傘|\brain/i], ['wind', /風|嵐|\bwind/i], ['eat', /食べ|おいし|美味し|甘[いくさ]|\beat\b|\bsweet/i], ['stop', /待って|止ま|止め|\bstop|\bwait/i],
+  ['think', /考え|わからな|分からな|なぜ|なんで|どうして|迷[いうっ]|\bwhy\b|\bwonder/i], ['look', /見て|見つめ|見える|見つけ|瞳|\blook|\bsee\b|\beyes?\b/i],
+  ['sky', /空|星|月(?![曜日])|太陽|虹|光|輝|\bsky\b|\bstars?\b|\bmoon|\bsun\b|\blight|\bshin/i], ['reach', /手を|手が|掴|つかま|つかん|つかむ|届[けかくい]|抱[きい]|\bhands?\b|\breach|\bhold/i],
+  ['you', /君|きみ|キミ|あなた|\byou\b/i], ['me', /僕|ぼく|私|わたし|俺|\bme\b|\bmy\b/i]
 ];
-const L10N = {cues: [], lines: [], at: -2, shift: 0, state: 'none', job: 0}; let act = null, heard = null;
+const COMMON = {you: 14000, me: 14000};                          // said all the time, so used seldom and only when a line has nothing else
+const PLACES = [['桜', /桜|花びら|春|\bcherry/i], ['雪', /雪|冬|凍|\bsnow|\bwinter/i], ['海の中', /海|波|泳|深く|\bsea\b|\bocean|\bwaves?\b/i], ['夕やけ', /夕[焼陽日暮]|黄昏|\bsunset/i], ['星空', /星|月(?![曜日])|夜空|宇宙|\bstars?\b|\bmoon|\bnight/i], ['にじ', /虹|青空|晴れ|\brainbow/i], ['お菓子', /甘[いくさ]|チョコ|キャンディ|\bsweet|\bcandy/i], ['ライブ', /ライブ|ステージ|アイドル|\bstage\b|\bidol|\bparty/i]];
+const L10N = {cues: [], lines: [], scenes: [], at: -2, shift: 0, state: 'none', job: 0}; let act = null, heard = null;
 const lsay = t => { $('lnote').textContent = t; };
 function linesFrom(lrc) {
   const lines = []; for (const row of lrc.split('\n')) { const m = /^((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row.trim()); if (!m) continue;
-    const text = m[2].replace(/<\d+:\d+(?:\.\d+)?>/g, '').trim(); for (const s of m[1].matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)) lines.push([(+s[1] * 60 + parseFloat(s[2].replace(':', '.'))) * 1000, text]); }
+    const marks = []; let text = ''; for (const bit of m[2].split(/(<\d+:\d+(?:\.\d+)?>)/)) { const w = /^<(\d+):(\d+(?:\.\d+)?)>$/.exec(bit); if (w) marks.push([(+w[1] * 60 + +w[2]) * 1000, text.length]); else text += text ? bit : bit.trimStart(); } text = text.trimEnd(); for (const s of m[1].matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)) lines.push([(+s[1] * 60 + parseFloat(s[2].replace(':', '.'))) * 1000, text, marks]); }
   return lines.sort((a, b) => a[0] - b[0]);
+}
+const units = s => { let n = 0; for (const c of s) n += /\s/.test(c) ? .25 : c.charCodeAt(0) < 0x250 ? .5 : 1; return n; };   // how much room and time a piece of text takes
+function sung(lines, i) { const gap = (lines[i + 1]?.[0] ?? lines[i][0] + 6000) - lines[i][0]; return Math.max(300, Math.min(gap * .94, Math.max(900, units(lines[i][1]) * 270))); }
+function part(lines, i, x) {                                     // how much of line i has been sung at x: by word times where the lyrics have them, or else evenly
+  const [t, text, marks] = lines[i], all = units(text) || 1; if (!marks?.length) return clamp((x - t) / sung(lines, i), 0, 1);
+  const pts = [[t, 0], ...marks.map(([at, n]) => [at, units(text.slice(0, n)) / all])]; if (pts[pts.length - 1][1] < 1) pts.push([Math.max(pts[pts.length - 1][0] + 200, Math.min(lines[i + 1]?.[0] ?? 1e12, pts[pts.length - 1][0] + 800)), 1]);
+  for (let k = 1; k < pts.length; k++) if (x < pts[k][0]) return clamp(pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * (x - pts[k - 1][0]) / Math.max(1, pts[k][0] - pts[k - 1][0]), 0, 1);
+  return 1;
 }
 function cuesFrom(lines) {
   const out = [], was = {}; let last = -1e9;
-  lines.forEach(([t, text], i) => { const span = Math.min((lines[i + 1]?.[0] ?? t + 4000) - t, text.length * 260);
-    for (const [kind, re] of WORDS) { const m = re.exec(text); if (!m) continue; const at = t + span * m.index / Math.max(1, text.length);   // where in the line the word comes, judged by its place
-      if (at - last < 1800 || at - (was[kind] ?? -1e9) < 6000) continue; out.push([at, kind]); last = was[kind] = at; break; } });
+  lines.forEach(([t, text], i) => { const hits = []; for (const [kind, re] of WORDS) { const m = re.exec(text); if (m) hits.push([m.index, kind]); }
+    const strong = hits.filter(h => !COMMON[h[1]]);
+    for (const [n, kind] of (strong.length ? strong : hits).sort((a, b) => a[0] - b[0])) { const at = t + sung(lines, i) * units(text.slice(0, n)) / (units(text) || 1);
+      if (at - last < 2000 || at - (was[kind] ?? -1e9) < (COMMON[kind] || 6000)) continue; out.push([at, kind]); last = was[kind] = at; } });
   return out;
 }
+function scenesFrom(lines) { const out = []; for (const [t, text] of lines) for (const [name, re] of PLACES) if (re.test(text)) { if (out[out.length - 1]?.[1] !== name) out.push([t, name]); break; } return out; }
 const plain = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s'’"“”\-–—_.,!?・、。!?~〜♪]/g, '');
 function guess(title, author) {                                  // the song's name inside a video title
   const a = String(author || '').replace(/ - Topic$/, '').replace(/\s*(official|公式|チャンネル|channel|VEVO).*$/i, '').trim();
@@ -410,7 +458,7 @@ async function findLyrics(byHand) {
     if (job !== L10N.job || id !== M.id) return;
     const off = x => long ? Math.abs((+x.duration || 0) - long) : 0; list.sort((a, b) => off(a) - off(b)); const best = list[0];
     if (!best || off(best) > 45) { L10N.state = 'miss'; lsay('時刻つきの歌詞が見つかりません。曲名とアーティスト名を直して、さがしてみてください。'); return; }
-    L10N.lines = linesFrom(best.syncedLyrics); L10N.cues = cuesFrom(L10N.lines); L10N.state = 'ok'; heard = null;
+    L10N.lines = linesFrom(best.syncedLyrics); L10N.cues = cuesFrom(L10N.lines); L10N.scenes = scenesFrom(L10N.lines); L10N.state = 'ok'; heard = null;
     lsay((L10N.cues.length ? `歌詞が見つかりました。${L10N.cues.length}か所でしぐさをします。` : '歌詞は見つかりましたが、反応する言葉がありませんでした。') + (off(best) > 3 && L10N.cues.length ? '曲の長さが少し違うので、ずれていたら下のボタンで直してください。' : ''));
   } catch (e) { if (job !== L10N.job) return; L10N.state = 'fail'; console.warn('lyrics', e?.message); lsay('歌詞を取りにいけませんでした。少し待って「さがす」を押してください。'); }
 }
@@ -418,17 +466,27 @@ const showShift = () => { $('lshift').textContent = `${L10N.shift > 0 ? '＋' : 
 const shiftBy = d => { L10N.shift = clamp(L10N.shift + d, -60000, 60000); heard = null; showShift(); if (M.id) remember(); };
 $('learly').onclick = () => shiftBy(-500); $('llate').onclick = () => shiftBy(500);
 $('lfind').onsubmit = e => { e.preventDefault(); const q = $('lq').value.trim(); $('lq').blur(); if (!M.id) lsay('先に、曲のリンクを貼ってください。'); else if (q) findLyrics(q); };
-function sing(t) {                                               // the line being sung, and the one after it
-  let i = -1; const L = L10N.lines, x = t - L10N.shift + 150; if (L.length && $('lsee').checked) { let a = 0, z = L.length; while (a < z) { const m = a + z >> 1; L[m][0] <= x ? a = m + 1 : z = m; } i = a - 1; } else i = -3;
-  if (i === L10N.at) return; L10N.at = i; $('lnow').textContent = i === -3 ? '' : L[i]?.[1] || '♪'; $('lnext').textContent = i === -3 ? '' : L[i + 1]?.[1] || ''; $('words').classList.toggle('on', i !== -3);
+function sing(t) {                                               // karaoke: the line being sung is coloured from left to right, the next one waits below
+  let i = -1; const L = L10N.lines, x = t - L10N.shift; if (L.length && $('lsee').checked) { let a = 0, z = L.length; while (a < z) { const m = a + z >> 1; L[m][0] <= x + 120 ? a = m + 1 : z = m; } i = a - 1; } else i = -3;
+  const s = $('kara');
+  if (i !== L10N.at) { L10N.at = i; const text = i < 0 ? '' : L[i][1]; s.textContent = s.dataset.t = i === -3 ? '' : text || '♪'; $('lnext').textContent = i === -3 ? '' : L[i + 1]?.[1] || ''; $('words').classList.toggle('on', i !== -3); L10N.done = -1; fitLine(); }
+  if (i < 0 || !L[i][1]) { if (L10N.done !== 0) { L10N.done = 0; s.style.setProperty('--p', '0%'); s.style.transform = ''; } return; }
+  const p = part(L, i, x); if (Math.abs(p - L10N.done) < .003) return; L10N.done = p; s.style.setProperty('--p', (p * 100).toFixed(1) + '%');
+  s.style.transform = L10N.over > 0 ? `translateX(${-clamp(p * L10N.wide - L10N.room * .45, 0, L10N.over).toFixed(1)}px)` : '';
 }
+function fitLine() {                                             // one line only: smaller letters first, and a very long line slides sideways
+  const s = $('kara'), box = $('lnow'), big = innerWidth >= 800 ? 36 : 24, small = innerWidth >= 800 ? 26 : 18; s.style.fontSize = big + 'px'; s.style.transform = '';
+  const room = box.clientWidth, w = s.offsetWidth; if (w > room) s.style.fontSize = Math.max(small, Math.floor(big * room / w * 10) / 10) + 'px';
+  L10N.room = room; L10N.wide = s.offsetWidth; L10N.over = L10N.wide - room; box.style.justifyContent = L10N.over > 0 ? 'flex-start' : 'center';
+}
+addEventListener('resize', () => { L10N.at = -2; });
 function listen(t) {                                             // t: the song's time; starts a gesture when its word comes by
   sing(t); if (!song.run) { heard = null; return; } const x = t - L10N.shift, from = heard; heard = x;
   if (from === null || x < from || x - from > 600) { if (from !== null) act = null; return; }
   if ($('lon').checked) for (const c of L10N.cues) if (c[0] > from && c[0] <= x) begin(c[1], performance.now());
 }
-const LASTS = {spin: 1800, wave: 2400, cry: 3000, sleep: 3200};
-function begin(kind, wall) { act = {kind, from: wall, len: LASTS[kind] || 2200}; show({heart: 'heart', smile: 'heart', cry: 'drop', sky: 'star', sleep: 'zzz'}[kind]); }
+const LASTS = {spin: 1800, wave: 2400, cry: 3000, sleep: 3200, you: 1700, me: 1700, stop: 1600, think: 2600, sing: 2800, wind: 2600, rain: 2600};
+function begin(kind, wall) { act = {kind, from: wall, len: LASTS[kind] || 2200}; show({heart: 'heart', smile: 'heart', cry: 'drop', sky: 'star', sleep: 'zzz', shy: 'heart', sing: 'note', think: 'what', cold: 'flake', hot: 'fire', rain: 'drop', pray: 'star', angry: 'cross', cheer: 'star'}[kind]); }
 
 // ---- three dances; in each, her weight lands exactly on the beat
 const NAMES = ['おまかせ', 'ゆらゆら', 'ステップ', 'ジャンプ', 'くるくる', '手拍子', 'ばんざい', 'おしりふり', 'ツイスト', 'スキップ', '行進', 'ロボット', '盆おどり', 'ウェーブ', 'ヘドバン', 'アイドル', 'フラ', 'バレエ'], rad = d => d * Math.PI / 180, ease = t => t * t * (3 - 2 * t), mod = (a, n) => ((a % n) + n) % n;
@@ -476,6 +534,23 @@ const GESTURE = {
   smile: (u, b) => { const s = Math.sin(u * 2 * Math.PI * 5); return {hop: .12 * Math.abs(s), ty: 5 * s, hy: 10 * s, hx: -6, arm: k => [-14, 70 + 16 * s * k], leg: () => [0, 0]}; },
   sky: u => ({tx: -5, hx: -15, hz: 14 * Math.sin(u * 2 * Math.PI), arm: k => k > 0 ? [-14, 100] : [0, 14], leg: () => [0, 0]}),
   reach: u => { const e = Math.sin(Math.PI * u); return {tx: 8 * e, hx: -6 * e, x: 0, arm: () => [-98 - 8 * e, 0, -6], leg: () => [0, 0]}; },
+  sing: (u, b) => { const s = Math.cos(Math.PI * b); return {dip: .07 * down(b), ty: 6 * s, hy: 8 * s, hx: -8, arm: k => k > 0 ? [-112, 0, 36] : [-14, 58 + 12 * s], leg: () => [0, 0]}; },
+  run: u => { const a = u * 2 * Math.PI * 5, s = Math.sin(a); return {x: .9 * Math.sin(u * 2 * Math.PI), yaw: 46 * Math.cos(u * 2 * Math.PI), hop: .10 * Math.abs(Math.cos(a)), tx: 11, arm: k => [62 * k * s, 8], leg: k => [-40 * k * s, .22 * Math.max(0, k * s)]}; },
+  cheer: u => { const h = Math.abs(Math.sin(Math.PI * 3 * u)); return {hop: .22 * h, dip: .10 * (1 - h), hx: -7, arm: k => k > 0 ? [-20, 62 + 50 * h] : [-40, 34], leg: () => [0, 0]}; },
+  angry: u => { const s = Math.sin(u * 2 * Math.PI * 4); return {dip: .06, tx: 7, hx: 7, hz: 15 * s, arm: () => [20, 34], leg: k => [0, .26 * Math.max(0, k * s)]}; },
+  shy: u => { const s = Math.sin(u * 2 * Math.PI * 2.5); return {dip: .06, yaw: 22, ty: 5 * s, hx: 12, hz: -14 + 9 * s, arm: () => [-124, 0, 36], leg: () => [0, 0]}; },
+  pray: u => ({dip: .06, tx: 10 * Math.sin(Math.PI * u), hx: 12 * Math.sin(Math.PI * u), arm: () => [-92, 0, 46], leg: () => [0, 0]}),
+  secret: u => ({yaw: 20 * Math.sin(u * Math.PI), dip: .05, ty: 6, hy: 10, tx: 5, arm: k => k > 0 ? [-124, 0, 42] : [8, 12], leg: () => [0, 0]}),
+  cold: u => { const s = Math.sin(u * 2 * Math.PI * 14); return {x: .035 * s, dip: .13, tx: 6, hx: 8, hy: 1.6 * s, arm: () => [-74, 0, 50], leg: () => [0, 0]}; },
+  hot: u => { const s = Math.sin(u * 2 * Math.PI * 6); return {tx: -3, hx: -9, hy: 5, arm: k => k > 0 ? [-104, 14 + 13 * s, 14] : [0, 30], leg: () => [0, 0]}; },
+  rain: u => { const s = Math.sin(u * 2 * Math.PI * 3); return {x: .25 * Math.sin(u * 2 * Math.PI), dip: .13, tx: 5, hx: 9, arm: () => [-28, 98], leg: k => [0, .12 * Math.max(0, k * s)]}; },
+  wind: u => { const s = Math.sin(u * 2 * Math.PI * 1.5); return {x: .4 * s, ty: 15 * s, hy: 9 * s, arm: k => [-10, 70 + 22 * k * s], leg: k => [0, .12 * Math.max(0, -k * s)]}; },
+  eat: u => { const c = .5 + .5 * Math.cos(u * 2 * Math.PI * 5); return {dip: .04 * c, hx: 6 * c, ty: 3 * Math.sin(u * 2 * Math.PI * 2), arm: () => [-108 - 8 * c, 0, 38], leg: () => [0, 0]}; },
+  stop: () => ({tx: -4, hx: -3, arm: () => [-98, 0, 6], leg: () => [0, 0]}),
+  think: u => ({ty: -4, hy: 15 + 4 * Math.sin(u * 2 * Math.PI), hz: 12 * Math.sin(u * 2 * Math.PI), arm: k => k > 0 ? [-116, 0, 34] : [-62, 0, 40], leg: () => [0, 0]}),
+  look: u => ({hz: 32 * Math.sin(u * 2 * Math.PI), yaw: 16 * Math.sin(u * 2 * Math.PI), tx: 8, arm: k => k > 0 ? [-132, 16, 18] : [10, 18], leg: () => [0, 0]}),
+  you: u => { const e = Math.sin(Math.PI * Math.min(1, u * 1.6)); return {tx: 6, ty: -4, hy: 7, arm: k => k > 0 ? [-86 - 6 * e, 0, 4] : [6, 26], leg: () => [0, 0]}; },
+  me: u => ({ty: 4, hx: 5, hy: -8, dip: .04 * Math.abs(Math.sin(u * 2 * Math.PI)), arm: k => k > 0 ? [-84, 0, 56] : [0, 18], leg: () => [0, 0]}),
   clap: u => { const c = Math.pow(.5 + .5 * Math.cos(u * 2 * Math.PI * 5), 1.4); return {dip: .07 * c, hx: 3 * c, arm: () => [-86, 0, 44 * c - 24 * (1 - c)], leg: () => [0, 0]}; }
 };
 function down(b) { return Math.pow(.5 + .5 * Math.cos(2 * Math.PI * b), 1.4); }
@@ -528,12 +603,39 @@ const PICS = {
   heart: draw64(x => { x.fillStyle = '#7a4da3'; x.beginPath(); x.moveTo(32, 56); x.bezierCurveTo(-8, 28, 10, 2, 32, 20); x.bezierCurveTo(54, 2, 72, 28, 32, 56); x.fill(); }),
   star: draw64(x => { x.fillStyle = '#ffd65c'; x.strokeStyle = '#7a4da3'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 12 : 28; x.lineTo(32 + q * Math.cos(a), 33 + q * Math.sin(a)); } x.closePath(); x.fill(); x.stroke(); }),
   drop: draw64(x => { x.fillStyle = '#6fb7e8'; x.beginPath(); x.moveTo(32, 6); x.bezierCurveTo(44, 26, 50, 34, 50, 42); x.arc(32, 42, 18, 0, Math.PI); x.bezierCurveTo(14, 34, 20, 26, 32, 6); x.fill(); }),
-  zzz: draw64(x => { x.fillStyle = '#46305c'; x.font = '700 52px sans-serif'; x.textAlign = 'center'; x.fillText('Z', 32, 50); })
+  note: draw64(x => { x.fillStyle = '#7a4da3'; x.strokeStyle = '#fff8ee'; x.lineWidth = 3; x.beginPath(); x.ellipse(22, 50, 11, 8, -.35, 0, 7); x.stroke(); x.fill(); x.strokeStyle = '#7a4da3'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(31, 48); x.lineTo(31, 11); x.quadraticCurveTo(48, 16, 47, 32); x.stroke(); }),
+  what: draw64(x => { x.fillStyle = '#7a4da3'; x.strokeStyle = '#fff8ee'; x.lineWidth = 6; x.font = '700 56px sans-serif'; x.textAlign = 'center'; x.strokeText('?', 32, 52); x.fillText('?', 32, 52); }),
+  flake: draw64(x => { x.strokeStyle = '#ffffff'; x.lineWidth = 5; x.lineCap = 'round'; for (let i = 0; i < 6; i++) { x.save(); x.translate(32, 32); x.rotate(i * Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -25); x.moveTo(-7, -20); x.lineTo(0, -13); x.lineTo(7, -20); x.stroke(); x.restore(); } }),
+  fire: draw64(x => { for (const [c, k] of [['#f2603c', 1], ['#ffd65c', .55]]) { x.fillStyle = c; x.save(); x.translate(32, 58); x.scale(k, k); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-30, -4, -22, -30, -8, -38); x.bezierCurveTo(-8, -28, 0, -30, 2, -52); x.bezierCurveTo(24, -36, 28, -4, 0, 0); x.fill(); x.restore(); } }),
+  cross: draw64(x => { x.strokeStyle = '#e0413f'; x.lineWidth = 7; x.lineCap = 'round'; for (let i = 0; i < 4; i++) { x.save(); x.translate(32, 32); x.rotate(i * Math.PI / 2); x.beginPath(); x.moveTo(8, -24); x.quadraticCurveTo(8, -8, 24, -8); x.stroke(); x.restore(); } }),
+  petal: draw64(x => { x.fillStyle = '#ff9fbe'; x.beginPath(); x.moveTo(32, 58); x.bezierCurveTo(4, 40, 10, 12, 26, 8); x.lineTo(32, 16); x.lineTo(38, 8); x.bezierCurveTo(54, 12, 60, 40, 32, 58); x.fill(); }),
+  bubble: draw64(x => { x.strokeStyle = '#ffffffd0'; x.fillStyle = '#ffffff30'; x.lineWidth = 4; x.beginPath(); x.arc(32, 32, 24, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#ffffffd0'; x.beginPath(); x.arc(24, 23, 5, 0, 7); x.fill(); }),
+  dot: draw64(x => { x.fillStyle = '#ffffff'; x.beginPath(); x.arc(32, 32, 20, 0, 7); x.fill(); }),
+  zzz: draw64(x => { x.fillStyle = '#46305c'; x.strokeStyle = '#fff8ee'; x.lineWidth = 6; x.font = '700 52px sans-serif'; x.textAlign = 'center'; x.strokeText('Z', 32, 50); x.fillText('Z', 32, 50); })
 };
 const love = Array.from({length: 7}, () => { const h = new T.Sprite(new T.SpriteMaterial({map: PICS.heart, transparent: true, depthTest: false, opacity: 0})); h.renderOrder = 5; scene.add(h); return Object.assign(h, {life: 0}); });
 const some = (a, b) => a + Math.random() * (b - a);
 function show(kind) { if (!PICS[kind]) return; love.forEach((h, i) => { h.material.map = PICS[kind]; h.fall = kind === 'drop'; h.life = kind === 'zzz' && i > 2 ? 0 : 1.5 + i * (kind === 'zzz' ? .4 : .12); h.a = kind === 'zzz' ? .7 : some(-1, 1); h.b = some(-.4, .4); h.s = some(.35, .6); }); }
 const hearts = () => show('heart');
+
+// ---- changing the stage: by hand, or on its own as the song goes along
+const AIR = 34, air = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({size: 1.7, transparent: true, depthWrite: false, alphaTest: .02}));
+{ const p = new Float32Array(AIR * 3); for (let i = 0; i < AIR; i++) { p[i * 3] = some(-4.4, 4.4); p[i * 3 + 1] = some(-4.4, 4.4); p[i * 3 + 2] = some(0, 7); } air.geometry.setAttribute('position', new T.BufferAttribute(p, 3)); }
+air.position.set(SPOT.x, SPOT.y, 0); air.frustumCulled = false; air.renderOrder = 4; scene.add(air);
+const S1 = {pick: 0, look: -1, mark: 0, call: null};
+function dress(n) {
+  if (n === S1.look) return; S1.look = n; const [, bg, pat, a, b, g, h, i, side, bit, , ink] = LOOKS[n], u = floor.material.uniforms;
+  burst.material.uniforms.look.value = bg; u.pat.value = pat; u.A.value = v3hex(a); u.B.value = v3hex(b); u.G.value = v3hex(g); u.H.value = v3hex(h); u.I.value = v3hex(i); rim.material.color.set(side);
+  air.visible = !!bit; if (bit) { air.material.map = PICS[bit]; air.material.needsUpdate = true; } $('stage').style.color = ink;
+}
+function pickLook(i, keep) { S1.pick = i; S1.call = null; [...$('looks').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (i) dress(i - 1); if (keep) try { localStorage.setItem('kinako-dance-stage', i ? LOOKS[i - 1][0] : ''); } catch { /* not kept */ } }
+$('looks').replaceChildren(...['おまかせ', ...LOOKS.map(l => l[0])].map((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => pickLook(i, true); return b; }));
+{ let n = null; try { n = localStorage.getItem('kinako-dance-stage'); } catch { /* first look */ } dress(0); pickLook(n === null ? 0 : LOOKS.findIndex(l => l[0] === n) + 1); }
+function scenery(b, x, dt) {                                     // x: the time in the lyrics
+  if (!S1.pick && song.run) { let say = null; for (const s of L10N.scenes) if (s[0] <= x && x - s[0] < 20000) say = s;   // a word such as snow or stars picks the stage for a while; otherwise it changes every 32 beats
+    if (say) dress(LOOKS.findIndex(l => l[0] === say[1])); else if (M.known) dress(mod(Math.floor(b / 32), LOOKS.length)); }
+  const v = LOOKS[S1.look][10]; if (!air.visible || calm) return; const p = air.geometry.attributes.position; for (let i = 0; i < AIR; i++) { let z = p.getZ(i) + v * dt * (.7 + .6 * (i % 5) / 5); if (z < -.3) z = 7; if (z > 7.2) z = 0; p.setZ(i, z); p.setX(i, p.getX(i) + Math.sin(now * 1.1 + i) * .25 * dt); } p.needsUpdate = true;
+}
 
 // ---- camera, turning and drawing
 const view = {turn: 0, tilt: 13}, held = new Map(); let moved = 0, downAt = 0;
@@ -560,11 +662,11 @@ function tune(dt) {                                              // a struggling
 }
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); canvas.style.visibility = 'hidden'; });   // the phone took the graphics memory back: show the pink stage, not black, and come back lighter
 canvas.addEventListener('webglcontextrestored', () => { canvas.style.visibility = ''; rnd.density = Math.max(1, rnd.density - .5); if (LAYERS > 12) thin(); rnd.fit = true; });
-let last = 0, now = 0; const dots = [...$('dots').children], seen = window.dance = {M, media, L10N, begin, cuesFrom, linesFrom, guess, get act() { return act; }, tapped, beatAt, balls, beat: 0};
+let last = 0, now = 0; const dots = [...$('dots').children], seen = window.dance = {M, media, L10N, begin, cuesFrom, linesFrom, guess, S1, dress, pickLook, get act() { return act; }, tapped, beatAt, balls, beat: 0};
 function draw(ms) {
   requestAnimationFrame(draw); const raw = (ms - last) / 1000, dt = clamp(raw, 0, .05); last = ms; now += dt; if (raw < .3) tune(raw);
   if (rnd.fit) { rnd.fit = false; size(); } follow(); listen(media(ms)); const b = seen.beat = beatAt(media(ms)), hit = M.on ? down(b) : 0;
-  posture(b, dt, now); frame();
+  posture(b, dt, now); scenery(b, media(ms) - L10N.shift, dt); frame(); burst.material.uniforms.time.value = calm ? 0 : now;
   v3.set(SPOT.x, SPOT.y, 2.7).project(cam); const u = burst.material.uniforms; u.mid.value.set(v3.x, v3.y); u.ratio.value = cam.aspect; u.hit.value = calm ? 0 : hit; u.spin.value = calm || !M.on ? 0 : mod(Math.floor(b), 2) * .5 + .5 * ease(clamp(mod(b, 1) * 4, 0, 1));
   floor.material.uniforms.beat.value = mod(b, 512); floor.material.uniforms.live.value = M.on && !calm ? 1 : 0;
   dots.forEach((d, i) => d.classList.toggle('on', M.on && mod(Math.floor(b), 4) === i));
