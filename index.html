@@ -12,9 +12,13 @@
 :root{color-scheme:light;--pink:#ee819f;--ink:#46305c;--paper:#fff8ee;--line:#e4d3dc;--beret:#7a4da3;--sun:#ffd65c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
-#stage{height:max(250px,calc(100dvh - 436px))}
-#tv{height:204px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv{position:relative}#tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
-#moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#desk #moves button{font-size:clamp(12px,3.5vw,14px);letter-spacing:-.05em;padding:0}#lonrow{min-height:44px;font-size:15px}#lon{width:22px;height:22px;min-height:0;accent-color:var(--beret)}#lnote{margin:0;font-size:14px}#lq{flex:1}#lmove button{flex:1}#lshift{width:76px;text-align:center;font-weight:700}
+#app{height:100dvh;min-height:540px;display:grid;grid-template-rows:minmax(0,1fr) auto auto 202px}
+main#desk{height:188px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+#words{min-height:64px;padding:8px 16px;background:var(--ink);color:#fff8ee;text-align:center;display:grid;align-content:center;gap:2px}#words p{margin:0;overflow-wrap:anywhere;text-wrap:balance}#lnow{font-size:18px;font-weight:700;line-height:1.35;color:var(--sun)}#lnext{font-size:13px;line-height:1.35;opacity:.8}#words:not(.on)::before{content:"歌詞はここに出ます";font-size:14px;opacity:.75}
+#find button{padding:0 11px}
+#play{background:var(--beret);color:#fff;min-height:58px;width:112px;padding:0}
+#tv{height:202px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv{position:relative}#tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
+#moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#desk #moves button{font-size:clamp(12px,3.5vw,14px);letter-spacing:-.05em;padding:0}.lon{min-height:40px;font-size:15px}.lon input{width:22px;height:22px;min-height:0;accent-color:var(--beret)}#lnote{margin:0;font-size:14px}#lq{flex:1}#lmove button{flex:1}#lshift{width:76px;text-align:center;font-weight:700}
 small{font-size:13px;line-height:1.5}small a{color:var(--beret)}h2{font-size:15px;margin:4px 0 -4px}
 #stage{position:relative;background:var(--pink);overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline-offset:-4px}
@@ -40,7 +44,7 @@ button:active{transform:translateY(1px)}
 #tap{flex:1;min-height:62px;font-size:18px;background:var(--sun)}
 #dots{display:flex;gap:6px;justify-content:center;margin-top:3px}#dots i{width:9px;height:9px;border-radius:50%;background:#46305c33}#dots i.on{background:var(--ink)}
 #stop{min-height:62px;width:84px;padding:0}
-@media(min-width:800px){#app{display:grid;grid-template:auto 1fr/minmax(0,1fr) 440px;min-height:100dvh}#stage{grid-row:1/3;height:100dvh;position:sticky;top:0}#tv{height:248px}#desk{padding:20px 24px;align-content:start}}
+@media(min-width:800px){#app{grid-template:minmax(0,1fr) auto 248px/minmax(0,1fr) 440px}#stage{grid-area:1/1/3/2}#words{grid-area:3/1;min-height:0;align-content:center}#lnow{font-size:30px}#lnext{font-size:18px}main#desk{grid-area:1/2/3/3;height:auto;padding:20px 24px}#tv{grid-area:3/2;height:248px}}
 #gate{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:var(--pink);text-align:center}
 #gate[hidden]{display:none}#gate h2{font-size:26px;line-height:1.3;margin:0}#gate p{margin:0;min-height:1.5em}#gate .row{width:min(320px,86vw)}#gate input{flex:1}#gate button{background:var(--beret);color:#fff}#app[inert]{visibility:hidden}
 </style>
@@ -53,22 +57,24 @@ button:active{transform:translateY(1px)}
   <h1>きなこのダンス</h1>
   <div id="load"><p id="loadmsg">きなこをよんでいます…</p></div>
 </div>
-<div id="tv"><p>ここに曲の再生画面が出ます</p><div id="player"></div></div>
+<div id="words"><p id="lnow"></p><p id="lnext"></p></div>
 <main id="desk">
-  <form class="row" id="find"><input id="q" type="text" inputmode="url" autocomplete="off" placeholder="YouTube Musicのリンク" aria-label="YouTube Musicの曲のリンク"><button id="go">読みこむ</button></form>
-  <p id="note" role="status">YouTube Musicの「共有」でコピーした、曲のリンクを貼ってください。</p>
-  <button id="tap" type="button">曲に合わせてタップ<span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <div class="row"><button id="play" type="button">再生</button><button id="tap" type="button">曲に合わせてタップ<span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div>
+  <form class="row" id="find"><input id="q" type="text" autocomplete="off" placeholder="リンクか曲名" aria-label="YouTube Musicの曲のリンク、またはさがす曲名"><button id="go">読みこむ</button><button id="seek" type="button">検索</button></form>
+  <p id="note" role="status">曲のリンクを貼って「読みこむ」。曲名を入れて「検索」すると、YouTube Musicが開きます。</p>
   <div class="row" id="moves" role="group" aria-label="踊り"></div>
   <div class="row" id="tempo"><button id="less" type="button" aria-label="BPMを1下げる">−1</button><input id="bpm" type="text" inputmode="decimal" placeholder="－" aria-label="BPM"><label for="bpm">BPM</label><button id="more" type="button" aria-label="BPMを1上げる">＋1</button><button id="half" type="button">半分</button><button id="twice" type="button">2倍</button></div>
-  <h2>歌詞への反応</h2>
-  <label class="row" id="lonrow"><input id="lon" type="checkbox" checked>歌詞の言葉でしぐさをする</label>
+  <h2>歌詞</h2>
+  <label class="row lon"><input id="lsee" type="checkbox" checked>歌詞を表示する</label>
+  <label class="row lon"><input id="lon" type="checkbox" checked>歌詞の言葉でしぐさをする</label>
   <p id="lnote" role="status">曲を再生すると、歌詞をさがします。</p>
   <form class="row" id="lfind"><input id="lq" type="text" maxlength="120" autocomplete="off" placeholder="曲名とアーティスト名" aria-label="歌詞をさがす曲名とアーティスト名"><button>さがす</button></form>
   <div class="row" id="lmove"><button id="learly" type="button">0.5秒早く</button><output id="lshift">±0.0秒</output><button id="llate" type="button">0.5秒遅く</button></div>
   <h2>覚えている曲</h2>
   <div id="old"></div>
-  <small>曲はYouTubeの再生画面で流れます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>）。曲のリンク、BPM、拍の位置は、この端末とページのURLにだけ残ります。歌詞は<a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>からさがすため、曲名とアーティスト名を送ります。</small>
+  <small>曲はYouTubeの再生画面で流れます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>）。曲のリンク、BPM、拍の位置は、この端末とページのURLにだけ残ります。歌詞はこの端末が<a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>から直接受けとって表示し、保存しません。そのため、曲名とアーティスト名を送ります。</small>
 </main>
+<div id="tv"><p>ここに曲の動画が出ます</p><div id="player"></div></div>
 </div>
 <script>
 // ---- the entrance: asks once, then this device remembers. It keeps casual visitors out; it is not strong protection
@@ -264,13 +270,19 @@ function follow() {                                              // called every
     song.raw = raw; const now = media(t), off = raw - now;
     if (!run || Math.abs(off) > 200) { song.at = raw; song.fresh = 0; taps = []; } else song.at = now + off * Math.max(.06, 1 / ++song.fresh); song.wall = t;
   }
-  M.on = song.run && M.known;
+  M.on = song.run && M.known; const s = yt.getPlayerState(), busy = s === 1 || s === 3; if (busy !== song.busy) { song.busy = busy; $('play').textContent = busy ? '一時停止' : '再生'; }
 }
+const blocked = () => { song.ask = 0; if (!song.run) note('最初の1回だけ、下の動画を直接押してください。次からは「再生」ボタンで動きます。'); };
+$('play').onclick = () => {                                      // some phones let only a tap on the video itself start the sound the first time
+  if (!M.id) { note('先に、曲のリンクを貼ってください。'); return; } if (!ytReady) { note('動画を読みこんでいます。少し待ってから、もう一度押してください。'); return; }
+  if (song.busy) { yt.pauseVideo(); return; } yt.playVideo(); clearTimeout(song.ask); song.ask = setTimeout(() => { if (![1, 3].includes(yt.getPlayerState())) blocked(); }, 2500);
+};
 const FAIL = {2: 'リンクの形が正しくないようです。', 100: 'この動画は見つからないか、非公開です。', 101: 'この曲は、ほかのサイトでの再生が禁止されています。別の動画（公式MVなど）のリンクを試してください。', 153: 'YouTubeがこのページを確認できず、再生できませんでした。'}; FAIL[150] = FAIL[101];
 function screen() {                                              // the player is made with the first song: YouTube refuses one without a video
   if (!M.id || yt || !window.YT?.Player) return;
   const made = M.id;
   yt = new YT.Player('player', {width: '100%', height: '100%', videoId: M.id, playerVars: {playsinline: 1, rel: 0, origin: location.origin}, events: {
+    onAutoplayBlocked: () => blocked(),
     onReady: () => { ytReady = true; if (M.id !== made) yt.cueVideoById(M.id); },
     onStateChange: () => { const n = yt.getVideoData?.()?.title; if (typeof n === 'string' && n && M.id && n !== M.name) { M.name = n.slice(0, 80); if (M.known) remember(); }
       if (L10N.state === 'none' && M.id && yt.getPlayerState() === 1 && yt.getDuration?.() > 0) findLyrics(); },
@@ -332,7 +344,7 @@ $('bpm').onkeydown = e => { if (e.key === 'Enter') $('bpm').blur(); };
 // ---- songs: kept in this browser, and in the page address so a bookmark keeps them too
 const KEY = 'kinako-dance-youtube', good = s => s && /^[\w-]{11}$/.test(s.id) && s.bpm >= BPM[0] && s.bpm <= BPM[1] && Number.isFinite(s.t0);
 let old = []; try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s)) old = s.filter(good).slice(0, 30); } catch { old = []; }
-function listOld() { $('old').replaceChildren(...old.map(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(s.name || '曲 ' + s.id); b.onclick = () => { open(s.id); scrollTo({top: 0, behavior: 'smooth'}); }; return b; })); }
+function listOld() { $('old').replaceChildren(...old.map(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(s.name || '曲 ' + s.id); b.onclick = () => { open(s.id); $('desk').scrollTo({top: 0, behavior: 'smooth'}); }; return b; })); }
 const mark = () => { try { history.replaceState(null, '', '#v=' + M.id + (M.tied ? `&bpm=${M.bpm.toFixed(3)}&t=${Math.round(M.t0)}` : '')); } catch { /* the address stays as it was */ } };
 function remember() {
   mark(); if (!M.tied) return; old = [{id: M.id, name: M.name, bpm: M.bpm, t0: M.t0, q: M.q, shift: L10N.shift}, ...old.filter(s => s.id !== M.id)].slice(0, 30);
@@ -341,14 +353,19 @@ function remember() {
 listOld();
 function open(id, given) {
   const s = given || old.find(s => s.id === id); taps = []; Object.assign(M, {id, name: s?.name || '', known: !!s, tied: !!s, bpm: s ? s.bpm : 120, q: s?.q > 0 && s.q < .1 ? s.q : .006, t0: s ? s.t0 : 0});
-  Object.assign(L10N, {cues: [], shift: Number.isFinite(s?.shift) ? s.shift : 0, state: 'none'}); L10N.job++; act = heard = null; showShift(); $('lq').value = ''; lsay('再生すると、歌詞をさがします。');
-  showBpm(); mark(); $('player').parentNode.classList.add('has'); if (ytReady) yt.cueVideoById(id); else screen(); note('再生画面の▶を押してください。'); $('note').dataset.first = 1;
+  Object.assign(L10N, {cues: [], lines: [], at: -2, shift: Number.isFinite(s?.shift) ? s.shift : 0, state: 'none'}); L10N.job++; act = heard = null; showShift(); $('lq').value = ''; lsay('再生すると、歌詞をさがします。');
+  showBpm(); mark(); $('player').parentNode.classList.add('has'); if (ytReady) yt.cueVideoById(id); else screen(); note('「再生」を押してください。'); $('note').dataset.first = 1;
 }
 function idIn(text) { const m = /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/.exec(text); return m && /youtu\.?be/.test(text) ? m[1] : null; }
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(), id = idIn(q); $('q').blur();
-  if (id) { open(id); $('q').value = ''; } else note(/[?&]list=|\/playlist|\/channel|\/browse/.test(q) ? 'プレイリストやアーティストのリンクは使えません。1曲ずつ「共有」からリンクをコピーしてください。' : 'YouTube Musicの「共有」でコピーした、曲のリンクを貼ってください。'); };
+  if (id) { open(id); $('q').value = ''; } else note(/[?&]list=|\/playlist|\/channel|\/browse/.test(q) ? 'プレイリストやアーティストのリンクは使えません。1曲ずつ「共有」からリンクをコピーしてください。' : q ? 'これは曲のリンクではないようです。曲名でさがすときは「検索」を押してください。' : 'YouTube Musicの「共有」でコピーした、曲のリンクを貼ってください。'); };
+$('seek').onclick = () => {                                      // the search itself happens in YouTube Music; its share link comes back here
+  const q = $('q').value.trim(); if (!q) { note('さがす曲名やアーティスト名を入れて、「検索」を押してください。'); $('q').focus(); return; } if (idIn(q)) { $('find').requestSubmit(); return; }
+  window.open('https://music.youtube.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener'); $('q').value = '';
+  note('YouTube Musicで曲を選び、「共有」からリンクをコピーして、下の欄に貼ってください。');
+};
 
-// ---- words in the lyrics: only the moment and the gesture are kept, the lyrics themselves are never shown or stored
+// ---- lyrics: fetched by the viewer's own browser for the song that is open, shown line by line, never stored
 const WORDS = [
   ['clap', /手を(叩|たた)|手拍子|拍手|\bclap/i], ['wave', /さよなら|さようなら|バイバイ|ばいばい|またね|手を振|こんにちは|はじめまして|おはよう|\b(good)?bye\b|\bhello\b/i],
   ['cry', /泣|涙|悲し|哀し|寂し|淋し|さみし|さびし|切な|\bcry|\btears?\b|\blonely|\bsad\b/i], ['heart', /好き|大好|愛|恋|ハート|\blov(e|ing|er)|\bheart|\bkiss/i],
@@ -356,12 +373,15 @@ const WORDS = [
   ['sleep', /眠|おやすみ|夢|\bdream|\bsleep/i], ['smile', /笑|嬉し|うれし|楽し|幸せ|しあわせ|\bsmil|\bhappy|\blaugh/i],
   ['sky', /空|星|月(?![曜日])|太陽|虹|光|輝|\bsky\b|\bstars?\b|\bmoon|\bsun\b|\blight|\bshin/i], ['reach', /手を|手が|掴|つかま|つかん|つかむ|届[けかくい]|抱[きい]|\bhands?\b|\breach|\bhold/i]
 ];
-const L10N = {q: '', cues: [], shift: 0, state: 'none', job: 0}; let act = null, heard = null;
+const L10N = {cues: [], lines: [], at: -2, shift: 0, state: 'none', job: 0}; let act = null, heard = null;
 const lsay = t => { $('lnote').textContent = t; };
-function cuesFrom(lrc) {
+function linesFrom(lrc) {
   const lines = []; for (const row of lrc.split('\n')) { const m = /^((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row.trim()); if (!m) continue;
     const text = m[2].replace(/<\d+:\d+(?:\.\d+)?>/g, '').trim(); for (const s of m[1].matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)) lines.push([(+s[1] * 60 + parseFloat(s[2].replace(':', '.'))) * 1000, text]); }
-  lines.sort((a, b) => a[0] - b[0]); const out = [], was = {}; let last = -1e9;
+  return lines.sort((a, b) => a[0] - b[0]);
+}
+function cuesFrom(lines) {
+  const out = [], was = {}; let last = -1e9;
   lines.forEach(([t, text], i) => { const span = Math.min((lines[i + 1]?.[0] ?? t + 4000) - t, text.length * 260);
     for (const [kind, re] of WORDS) { const m = re.exec(text); if (!m) continue; const at = t + span * m.index / Math.max(1, text.length);   // where in the line the word comes, judged by its place
       if (at - last < 1800 || at - (was[kind] ?? -1e9) < 6000) continue; out.push([at, kind]); last = was[kind] = at; break; } });
@@ -380,7 +400,7 @@ async function search(params, signal) {
   const r = await fetch('https://lrclib.net/api/search?' + new URLSearchParams(params), {signal}); if (!r.ok) throw Error('lrclib ' + r.status); const j = await r.json(); return Array.isArray(j) ? j : [];
 }
 async function findLyrics(byHand) {
-  const id = M.id, job = ++L10N.job, long = yt?.getDuration?.() || 0, stop = AbortSignal.timeout?.(15000); L10N.cues = []; L10N.state = 'busy'; lsay('歌詞をさがしています…');
+  const id = M.id, job = ++L10N.job, long = yt?.getDuration?.() || 0, stop = AbortSignal.timeout?.(15000); L10N.cues = []; L10N.lines = []; L10N.state = 'busy'; lsay('歌詞をさがしています…');
   try {
     const d = yt?.getVideoData?.() || {}, g = byHand ? {name: byHand, artist: ''} : guess(d.title, d.author); if (!byHand) $('lq').value = [g.name, g.artist].filter(Boolean).join(' ');
     if (!g.name) throw Error('no title');
@@ -390,7 +410,7 @@ async function findLyrics(byHand) {
     if (job !== L10N.job || id !== M.id) return;
     const off = x => long ? Math.abs((+x.duration || 0) - long) : 0; list.sort((a, b) => off(a) - off(b)); const best = list[0];
     if (!best || off(best) > 45) { L10N.state = 'miss'; lsay('時刻つきの歌詞が見つかりません。曲名とアーティスト名を直して、さがしてみてください。'); return; }
-    L10N.cues = cuesFrom(best.syncedLyrics); L10N.state = 'ok'; heard = null;
+    L10N.lines = linesFrom(best.syncedLyrics); L10N.cues = cuesFrom(L10N.lines); L10N.state = 'ok'; heard = null;
     lsay((L10N.cues.length ? `歌詞が見つかりました。${L10N.cues.length}か所でしぐさをします。` : '歌詞は見つかりましたが、反応する言葉がありませんでした。') + (off(best) > 3 && L10N.cues.length ? '曲の長さが少し違うので、ずれていたら下のボタンで直してください。' : ''));
   } catch (e) { if (job !== L10N.job) return; L10N.state = 'fail'; console.warn('lyrics', e?.message); lsay('歌詞を取りにいけませんでした。少し待って「さがす」を押してください。'); }
 }
@@ -398,8 +418,12 @@ const showShift = () => { $('lshift').textContent = `${L10N.shift > 0 ? '＋' : 
 const shiftBy = d => { L10N.shift = clamp(L10N.shift + d, -60000, 60000); heard = null; showShift(); if (M.id) remember(); };
 $('learly').onclick = () => shiftBy(-500); $('llate').onclick = () => shiftBy(500);
 $('lfind').onsubmit = e => { e.preventDefault(); const q = $('lq').value.trim(); $('lq').blur(); if (!M.id) lsay('先に、曲のリンクを貼ってください。'); else if (q) findLyrics(q); };
+function sing(t) {                                               // the line being sung, and the one after it
+  let i = -1; const L = L10N.lines, x = t - L10N.shift + 150; if (L.length && $('lsee').checked) { let a = 0, z = L.length; while (a < z) { const m = a + z >> 1; L[m][0] <= x ? a = m + 1 : z = m; } i = a - 1; } else i = -3;
+  if (i === L10N.at) return; L10N.at = i; $('lnow').textContent = i === -3 ? '' : L[i]?.[1] || '♪'; $('lnext').textContent = i === -3 ? '' : L[i + 1]?.[1] || ''; $('words').classList.toggle('on', i !== -3);
+}
 function listen(t) {                                             // t: the song's time; starts a gesture when its word comes by
-  if (!song.run) { heard = null; return; } const x = t - L10N.shift, from = heard; heard = x;
+  sing(t); if (!song.run) { heard = null; return; } const x = t - L10N.shift, from = heard; heard = x;
   if (from === null || x < from || x - from > 600) { if (from !== null) act = null; return; }
   if ($('lon').checked) for (const c of L10N.cues) if (c[0] > from && c[0] <= x) begin(c[1], performance.now());
 }
@@ -525,18 +549,21 @@ canvas.addEventListener('pointermove', e => { const p = held.get(e.pointerId); i
 canvas.addEventListener('pointerup', e => { if (held.delete(e.pointerId) && moved <= 8) tapped(downAt); });
 canvas.addEventListener('pointercancel', e => held.delete(e.pointerId));
 canvas.addEventListener('keydown', e => { const k = {ArrowLeft: -.12, ArrowRight: .12}[e.key]; if (k) { e.preventDefault(); view.turn = clamp(view.turn + k, -1.2, 1.2); } else if (e.key === ' ' && !e.repeat) { e.preventDefault(); tapped(stamp(e)); } });
+function thin() { LAYERS -= 5; const a = Float32Array.from({length: LAYERS}, (_, i) => i / (LAYERS - 1)); for (const f of furs) { f.geometry.setAttribute('layer', new T.InstancedBufferAttribute(a, 1)); f.geometry.instanceCount = LAYERS; } }
 function tune(dt) {                                              // a struggling phone gets fewer layers, then fewer pixels
   if (++rnd.seen < 40) return; rnd.slow = rnd.slow * .95 + dt * .05;
   if (rnd.slow > .030 && rnd.seen > 90) {
-    if (LAYERS > 12) { LAYERS -= 5; const a = Float32Array.from({length: LAYERS}, (_, i) => i / (LAYERS - 1)); for (const f of furs) { f.geometry.setAttribute('layer', new T.InstancedBufferAttribute(a, 1)); f.geometry.instanceCount = LAYERS; } }
+    if (LAYERS > 12) thin();
     else if (rnd.density > 1) { rnd.density = Math.max(1, rnd.density - .35); size(); }
     rnd.seen = 0; rnd.slow = 0;
   }
 }
-let last = 0, now = 0; const dots = [...$('dots').children], seen = window.dance = {M, media, L10N, begin, cuesFrom, guess, get act() { return act; }, tapped, beatAt, balls, beat: 0};
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); canvas.style.visibility = 'hidden'; });   // the phone took the graphics memory back: show the pink stage, not black, and come back lighter
+canvas.addEventListener('webglcontextrestored', () => { canvas.style.visibility = ''; rnd.density = Math.max(1, rnd.density - .5); if (LAYERS > 12) thin(); rnd.fit = true; });
+let last = 0, now = 0; const dots = [...$('dots').children], seen = window.dance = {M, media, L10N, begin, cuesFrom, linesFrom, guess, get act() { return act; }, tapped, beatAt, balls, beat: 0};
 function draw(ms) {
   requestAnimationFrame(draw); const raw = (ms - last) / 1000, dt = clamp(raw, 0, .05); last = ms; now += dt; if (raw < .3) tune(raw);
-  follow(); listen(media(ms)); const b = seen.beat = beatAt(media(ms)), hit = M.on ? down(b) : 0;
+  if (rnd.fit) { rnd.fit = false; size(); } follow(); listen(media(ms)); const b = seen.beat = beatAt(media(ms)), hit = M.on ? down(b) : 0;
   posture(b, dt, now); frame();
   v3.set(SPOT.x, SPOT.y, 2.7).project(cam); const u = burst.material.uniforms; u.mid.value.set(v3.x, v3.y); u.ratio.value = cam.aspect; u.hit.value = calm ? 0 : hit; u.spin.value = calm || !M.on ? 0 : mod(Math.floor(b), 2) * .5 + .5 * ease(clamp(mod(b, 1) * 4, 0, 1));
   floor.material.uniforms.beat.value = mod(b, 512); floor.material.uniforms.live.value = M.on && !calm ? 1 : 0;
@@ -549,7 +576,7 @@ async function start() {
   const rd = res.body.getReader(), parts = []; let got = 0;
   for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; $('loadmsg').textContent = 'きなこをよんでいます… ' + Math.round(got / 1024) + ' KB'; }
   build(JSON.parse(await new Blob(parts).text()));
-  new ResizeObserver(size).observe($('stage')); size(); last = performance.now(); requestAnimationFrame(draw); $('load').classList.add('off');
+  new ResizeObserver(() => { rnd.fit = true; }).observe($('stage')); size(); last = performance.now(); requestAnimationFrame(draw); $('load').classList.add('off');
 }
 const h = new URLSearchParams(location.hash.slice(1)), id = h.get('v');
 if (/^[\w-]{11}$/.test(id || '')) { const s = {id, bpm: parseFloat(h.get('bpm')), t0: parseFloat(h.get('t')), name: old.find(o => o.id === id)?.name}; open(id, good(s) ? s : undefined); }
