@@ -14,7 +14,7 @@
 html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
 #stage{height:max(250px,calc(100dvh - 436px))}
 #tv{height:204px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv{position:relative}#tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
-#moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#moves button{font-size:14px;letter-spacing:-.02em}#lonrow{min-height:44px;font-size:15px}#lon{width:22px;height:22px;min-height:0;accent-color:var(--beret)}#lnote{margin:0;font-size:14px}#lq{flex:1}#lmove button{flex:1}#lshift{width:76px;text-align:center;font-weight:700}
+#moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#desk #moves button{font-size:clamp(12px,3.5vw,14px);letter-spacing:-.05em;padding:0}#lonrow{min-height:44px;font-size:15px}#lon{width:22px;height:22px;min-height:0;accent-color:var(--beret)}#lnote{margin:0;font-size:14px}#lq{flex:1}#lmove button{flex:1}#lshift{width:76px;text-align:center;font-weight:700}
 small{font-size:13px;line-height:1.5}small a{color:var(--beret)}h2{font-size:15px;margin:4px 0 -4px}
 #stage{position:relative;background:var(--pink);overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline-offset:-4px}
@@ -407,7 +407,7 @@ const LASTS = {spin: 1800, wave: 2400, cry: 3000, sleep: 3200};
 function begin(kind, wall) { act = {kind, from: wall, len: LASTS[kind] || 2200}; show({heart: 'heart', smile: 'heart', cry: 'drop', sky: 'star', sleep: 'zzz'}[kind]); }
 
 // ---- three dances; in each, her weight lands exactly on the beat
-const NAMES = ['おまかせ', 'ゆらゆら', 'ステップ', 'ジャンプ', 'くるくる', '手拍子', 'ばんざい', 'おしりふり'], rad = d => d * Math.PI / 180, ease = t => t * t * (3 - 2 * t), mod = (a, n) => ((a % n) + n) % n;
+const NAMES = ['おまかせ', 'ゆらゆら', 'ステップ', 'ジャンプ', 'くるくる', '手拍子', 'ばんざい', 'おしりふり', 'ツイスト', 'スキップ', '行進', 'ロボット', '盆おどり', 'ウェーブ', 'ヘドバン', 'アイドル', 'フラ', 'バレエ'], rad = d => d * Math.PI / 180, ease = t => t * t * (3 - 2 * t), mod = (a, n) => ((a % n) + n) % n;
 function pickMove(i) { M.move = i; [...$('moves').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 $('moves').replaceChildren(...NAMES.map((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => pickMove(i); return b; })); pickMove(0);
 const DANCE = [
@@ -419,7 +419,27 @@ const DANCE = [
   b => { const D = down(b), t = mod(b, 4), turn = ease(clamp(t / 2, 0, 1)), s = Math.cos(Math.PI * b); return {yaw: 360 * turn * (mod(b, 8) < 4 ? 1 : -1), dip: .12 * D, ty: t < 2 ? 0 : 7 * s, hy: t < 2 ? 0 : 6 * s, arm: k => t < 2 ? [-10, 75] : [-10, 60 + 30 * k * s], leg: k => [0, t < 2 ? .16 * Math.max(0, k * Math.sin(Math.PI * b)) : 0]}; },
   b => { const D = down(b), s = Math.cos(Math.PI * b); return {x: .18 * s, dip: .12 * D, tx: 3 * D, ty: 4 * s, hx: 5 * D, hz: 7 * s, arm: k => [-82, 0, 44 * D - 22 * (1 - D)], leg: k => [0, .12 * Math.max(0, -k * s)]}; },
   b => { const D = down(b), s = Math.cos(Math.PI * b / 2); return {x: .3 * s, dip: .15 * D, ty: 9 * s, hy: 5 * s, hx: -5 + 6 * D, arm: k => [-8, 92 + 12 * Math.cos(2 * Math.PI * b)], leg: k => [0, .14 * Math.max(0, -k * s)]}; },
-  b => { const D = down(b), s = Math.cos(Math.PI * b), t = mod(b, 16), back = ease(clamp(t - 3, 0, 1)) - ease(clamp(t - 11, 0, 1)); return {yaw: 165 * back, x: .22 * s, dip: .09 + .06 * D, tx: 7, ty: 12 * s, hx: -5, hy: -9 * s, hz: 26 * back, arm: k => [18, 26 + 10 * k * s], leg: k => [0, .07 * Math.max(0, -k * s)]}; }
+  b => { const D = down(b), s = Math.cos(Math.PI * b), t = mod(b, 16), back = ease(clamp(t - 3, 0, 1)) - ease(clamp(t - 11, 0, 1)); return {yaw: 165 * back, x: .22 * s, dip: .09 + .06 * D, tx: 7, ty: 12 * s, hx: -5, hy: -9 * s, hz: 26 * back, arm: k => [18, 26 + 10 * k * s], leg: k => [0, .07 * Math.max(0, -k * s)]}; },
+  // twist
+  b => { const D = down(b), s = Math.cos(Math.PI * b); return {yaw: 34 * s, dip: .08 + .13 * D, tx: 5, ty: -5 * s, hz: -24 * s, arm: k => [-62 + 26 * k * s, 16], leg: k => [-6 * k * s, .05 * Math.max(0, k * s)]}; },
+  // skip
+  b => { const up = Math.abs(Math.sin(Math.PI * b)), odd = mod(Math.floor(b), 2) ? 1 : -1; return {x: -.85 * Math.cos(Math.PI * b / 4), yaw: 38 * Math.sin(Math.PI * b / 4), hop: .36 * up * Math.min(1, 150 / M.bpm), dip: .13 * down(b), tx: 4, hy: 5 * odd * up, arm: k => [-10 + 62 * k * odd * up, 16], leg: k => k === odd ? [-36 * up, .24 * up] : [14 * up, 0]}; },
+  // march
+  b => { const up = Math.abs(Math.sin(Math.PI * b)), odd = mod(Math.floor(b), 2) ? 1 : -1; return {dip: .06 * down(b), tx: -3, hx: -3, hz: 14 * Math.sin(Math.PI * b / 8), arm: k => [k === odd ? 26 * up : -88 * up, 8], leg: k => k === odd ? [-34 * up, .40 * up] : [0, 0]}; },
+  // robot: snaps to a new pose on each beat and holds it
+  b => { const POSE = [[26, -90, 0, -10, 40, 14], [26, -10, 40, -90, 0, -14], [-26, -90, 30, -90, 30, 0], [-26, 0, 88, 0, 88, 10]], n = Math.floor(b), t = ease(clamp((b - n) / .22, 0, 1)), p = POSE[mod(n - 1, 4)].map((v, i) => v + (POSE[mod(n, 4)][i] - v) * t); return {yaw: p[0], dip: .07 * Math.exp(-6 * (b - n)), hy: p[5], hz: -p[0] * .8, arm: k => k < 0 ? [p[1], p[2]] : [p[3], p[4]], leg: () => [0, 0]}; },
+  // bon dance: sweep to one side, to the other, then two claps
+  b => { const t = mod(b, 8), side = t < 4 ? 1 : -1, u = mod(t, 4), go = u < 2 ? ease(clamp(u / .8, 0, 1)) * side : 0, c = u >= 2 ? down(b) : 0; return {x: .35 * side * Math.min(1, u / 2) * (u < 2 ? 1 : (4 - u) / 2), yaw: 24 * go, dip: .10 * down(b), ty: 5 * go, hy: 8 * go, hx: 3, arm: k => u < 2 ? [-104 + 16 * down(b), 0, -20 * k * go] : [-80, 0, 46 * c - 18 * (1 - c)], leg: k => [0, u < 2 ? .16 * Math.max(0, k * side * Math.sin(Math.PI * b / 2)) : 0]}; },
+  // wave: a ripple from one hand to the other
+  b => { const w = f => Math.sin(Math.PI * b - f); return {x: .12 * w(1.2), dip: .10 * down(b), ty: 7 * w(1.2), hy: 8 * w(1.7), arm: k => [-8, 78 + 28 * w(k < 0 ? 0 : 2.6)], leg: k => [0, .06 * Math.max(0, k * w(1.2))]}; },
+  // head banging
+  b => { const D = down(b); return {dip: .12 * D, tx: 5 + 11 * D, hx: -12 + 34 * D, hy: 4 * Math.cos(Math.PI * b), arm: k => [30 - 58 * D, 24], leg: k => [k * 12, 0]}; },
+  // idol: point to the sky, left and right
+  b => { const t = mod(b, 4), side = t < 2 ? 1 : -1, r = ease(clamp(mod(t, 2) / .3, 0, 1)), s = Math.cos(Math.PI * b); return {x: .2 * side * r, yaw: 16 * side, dip: .11 * down(b), ty: 7 * s, hy: 9 * side * r, hx: -5, arm: k => k === side ? [-12, 36 + 66 * r] : [-84, 0, 30], leg: k => [0, k !== side ? .10 * down(b + .5) : 0]}; },
+  // hula: both arms float to one side while the hips circle
+  b => { const s = Math.sin(Math.PI * b / 4), h = Math.cos(Math.PI * b); return {x: .5 * s, yaw: 12 * s, dip: .06 + .05 * down(b), ty: 9 * h, hy: -7 * h + 5 * s, hz: 10 * s, arm: k => k * s > 0 ? [-20, 30 + 55 * Math.abs(s) + 9 * Math.sin(Math.PI * b)] : [-76, 0, 34 * Math.abs(s) + 6 * Math.sin(Math.PI * b)], leg: k => [0, .06 * Math.max(0, -k * h)]}; },
+  // ballet: arms round, one leg lifted, a slow turn, then a bow
+  b => { const t = mod(b, 8), turn = ease(clamp((t - 1) / 4, 0, 1)), up = ease(clamp(t, 0, 1)) - ease(clamp(t - 5, 0, 1)), bow = Math.sin(Math.PI * clamp((t - 5.6) / 2.2, 0, 1)); return {yaw: 360 * turn, hop: .06 * up, dip: .07 * down(b) * (1 - up) + .10 * bow, tx: 13 * bow, hx: 9 * bow - 5 * up, arm: k => [-24 * up + 14 * bow, 24 + 62 * up + 34 * bow], leg: k => k > 0 ? [26 * up, .26 * up] : [0, 0]}; }
 ];
 // ---- gestures for words: u runs from 0 to 1, b is the beat
 const GESTURE = {
@@ -435,8 +455,15 @@ const GESTURE = {
   clap: u => { const c = Math.pow(.5 + .5 * Math.cos(u * 2 * Math.PI * 5), 1.4); return {dip: .07 * c, hx: 3 * c, arm: () => [-86, 0, 44 * c - 24 * (1 - c)], leg: () => [0, 0]}; }
 };
 function down(b) { return Math.pow(.5 + .5 * Math.cos(2 * Math.PI * b), 1.4); }
+function soften(d, spins) {                                    // rounds off the change between two halves of a dance, evenly before and after, so the beat stays put
+  const raw = Array.from({length: 25}, (_, i) => [(i - 12) * .022, 1 + Math.cos(Math.PI * (i - 12) / 13)]), sum = raw.reduce((a, r) => a + r[1], 0), N = raw.map(([o, w]) => [o, w / sum]);
+  return b => { const all = N.map(([o, w]) => [d(b + o), w]), mid = all[12][0], out = {dip: mid.dip}, limb = (f, n) => k => Array.from({length: n}, (_, i) => all.reduce((s, [p, w]) => s + (p[f](k)[i] || 0) * w, 0));
+    for (const k of ['x', 'yaw', 'hop', 'tx', 'ty', 'hx', 'hy', 'hz']) out[k] = k === 'yaw' && spins ? mid.yaw : all.reduce((s, [p, w]) => s + (p[k] || 0) * w, 0);
+    out.arm = limb('arm', 3); out.leg = limb('leg', 2); return out; };
+}
+DANCE[3] = soften(DANCE[3], true); for (const i of [11, 14, 15]) DANCE[i] = soften(DANCE[i]);
 const weight = DANCE.map(() => 0);
-const auto = b => { const o = M.bpm < 90 ? [0, 6, 1, 5] : M.bpm < 140 ? [1, 4, 6, 2, 5, 3, 0] : [1, 2, 4, 5, 6]; return o[mod(Math.floor(b / 16), o.length)]; };
+const auto = b => { const o = M.bpm < 90 ? [0, 15, 11, 6, 16, 12, 5, 1] : M.bpm < 140 ? [1, 4, 14, 7, 6, 10, 2, 12, 5, 11, 3, 8, 15] : [8, 2, 14, 9, 7, 13, 4, 1, 5, 12]; return o[mod(Math.floor(b / 16), o.length)]; };
 const prev = new T.Vector3(), vel = new T.Vector3(), swing = new T.Vector3(), qi = new T.Quaternion();
 const FEET = [[0, -.52, .03], [0, -.1, 0], [0, .33, .03], [0, -.55, .25]];
 function posture(b, dt, now) {
