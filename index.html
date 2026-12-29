@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>きなこのダンス</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* One palette in both themes: a pink stage and a cream control desk. */
+:root{color-scheme:light;--pink:#ee819f;--ink:#46305c;--paper:#fff8ee;--line:#e4d3dc;--beret:#7a4da3;--sun:#ffd65c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+#stage{height:max(250px,calc(100dvh - 436px))}
+#tv{height:204px;background:#2c1d3b;color:#fff8ee;display:grid;place-items:center;text-align:center}#tv>*{grid-area:1/1}#tv iframe{width:100%;height:100%;border:0;display:block}#tv:not(.has) iframe{visibility:hidden}#tv.has p{display:none}
+small{font-size:13px;line-height:1.5}small a{color:var(--beret)}h2{font-size:15px;margin:4px 0 -4px}
+#stage{position:relative;background:var(--pink);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline-offset:-4px}
+h1{position:absolute;left:18px;top:14px;margin:0;font-size:22px;font-weight:700;line-height:1.2;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--pink);transition:opacity .5s}
+#load.off{opacity:0;pointer-events:none}
+#desk{padding:12px 16px 16px;display:grid;gap:10px;align-content:center}
+.row{display:flex;gap:8px;align-items:center}
+input,button{font:inherit;color:inherit;border-radius:14px;min-height:46px}
+input{border:2px solid var(--line);background:#fff;padding:0 12px}
+#q{flex:1}
+button{border:0;padding:0 14px;background:#f0e2ef;font-weight:700;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--beret);outline-offset:2px}
+#go,#moves [aria-pressed=true]{background:var(--beret);color:#fff}
+#note{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}#note a{color:var(--beret)}
+#old{display:flex;gap:6px;overflow-x:auto}#old:empty{display:none}#old button{flex:none;min-height:44px;font-size:14px;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+#old{flex-wrap:wrap}
+#bpm{width:92px;text-align:center;font-size:24px;font-weight:700;padding:0 4px}
+#tempo button{padding:0;flex:1}
+#tempo label{font-size:14px}
+#moves button{flex:1;padding:0 4px;font-size:15px;min-height:44px}
+#tap{flex:1;min-height:62px;font-size:18px;background:var(--sun)}
+#dots{display:flex;gap:6px;justify-content:center;margin-top:3px}#dots i{width:9px;height:9px;border-radius:50%;background:#46305c33}#dots i.on{background:var(--ink)}
+#stop{min-height:62px;width:84px;padding:0}
+@media(min-width:800px){#app{display:grid;grid-template:auto 1fr/minmax(0,1fr) 440px;min-height:100dvh}#stage{grid-row:1/3;height:100dvh;position:sticky;top:0}#tv{height:248px}#desk{padding:20px 24px;align-content:start}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stage">
+  <canvas id="view" tabindex="0" aria-label="ステージで踊るきなこ。曲に合わせてタップすると拍が合います"></canvas>
+  <h1>きなこのダンス</h1>
+  <div id="load"><p id="loadmsg">きなこをよんでいます…</p></div>
+</div>
+<div id="tv"><p>ここに曲の再生画面が出ます</p><div id="player"></div></div>
+<main id="desk">
+  <form class="row" id="find"><input id="q" type="text" inputmode="url" autocomplete="off" placeholder="YouTube Musicのリンク" aria-label="YouTube Musicの曲のリンク"><button id="go">読みこむ</button></form>
+  <p id="note" role="status">YouTube Musicの「共有」でコピーした、曲のリンクを貼ってください。</p>
+  <button id="tap" type="button">曲に合わせてタップ<span id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <div class="row" id="moves" role="group" aria-label="踊り"></div>
+  <div class="row" id="tempo"><button id="less" type="button" aria-label="BPMを1下げる">−1</button><input id="bpm" type="text" inputmode="decimal" placeholder="－" aria-label="BPM"><label for="bpm">BPM</label><button id="more" type="button" aria-label="BPMを1上げる">＋1</button><button id="half" type="button">半分</button><button id="twice" type="button">2倍</button></div>
+  <h2>覚えている曲</h2>
+  <div id="old"></div>
+  <small>曲はYouTubeの再生画面で流れます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>）。曲のリンク、BPM、拍の位置は、この端末とページのURLにだけ残ります。</small>
+</main>
+</div>
+<script src="three.min.js"></script>
+<script>
+{
+const T = THREE, $ = id => document.getElementById(id);
+const WIN = [6.4, 12.4, 5.0, 10.7], SUN = new T.Vector3(5.5, -7.4, 5.95).normalize();   // the window light of her room, so her fur looks the same here
+const SPOT = {x: 7.6, y: 9.6}, FACE = Math.PI * .75;             // where she stands in those units, facing the camera
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = $('view');
+const ctx = canvas.getContext('webgl2', {alpha: false, antialias: true, powerPreference: 'high-performance'});
+const gl = new T.WebGLRenderer({canvas, context: ctx || undefined, antialias: true});
+gl.outputEncoding = T.LinearEncoding;                            // every colour below is already a screen colour
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(22, 1, 1, 200); cam.up.set(0, 0, 1);
+
+// ---- shared shader pieces: Kinako as seven balls, for soft shadows on everything round her
+const balls = Array.from({length: 7}, () => new T.Vector4(0, 0, -9, .1));
+const shared = {balls: {value: balls}, sun: {value: SUN}};
+const SHADE = `
+uniform vec4 balls[7]; uniform vec3 sun;
+float sunBlock(vec3 p){ float o=0.; for(int i=0;i<7;i++){ vec3 d=balls[i].xyz-p; float t=dot(d,sun); if(t>0.){ float k=length(d-sun*t),r=balls[i].w; o=max(o,1.-smoothstep(r*.86,r*1.08+t*.045,k)); } } return o; }
+float touch(vec3 p,vec3 n){ float a=1.; for(int i=0;i<7;i++){ vec3 d=balls[i].xyz-p; float l=length(d),r=balls[i].w; a*=1.-.62*clamp(dot(n,d/l),0.,1.)*min(1.,r*r/(l*l)); } return a; }
+vec3 dim(vec3 c,float a){ return c*mix(vec3(.60,.47,.44),vec3(1.),a); }`;
+
+const v3 = new T.Vector3();
+// ---- geometry from kinako.json, taken from her room
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function geometry(d, pivot = [0, 0, 0]) {
+  const g = new T.BufferGeometry(), q = new Uint16Array(bytes(d.pos).buffer), p = new Float32Array(d.n * 3);
+  for (let i = 0; i < p.length; i++) p[i] = q[i] / 65535 * d.size[i % 3] + d.lo[i % 3] - pivot[i % 3];
+  g.setAttribute('position', new T.BufferAttribute(p, 3));
+  g.setAttribute('normal', new T.BufferAttribute(new Int8Array(bytes(d.nor).buffer), 3, true));
+  g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(d.idx).buffer), 1));
+  for (const k of ['crease', 'fur']) if (d[k]) g.setAttribute(k, new T.BufferAttribute(bytes(d[k]), 1, true));
+  if (d.col) g.setAttribute('col', new T.BufferAttribute(bytes(d.col), 3, true));
+  return g;
+}
+
+// ---- fur: the same skin drawn many times, each copy a little further out, keeping only the strands
+let LAYERS = 22;
+const furs = [];
+const FUR_V = `
+attribute float layer, crease, fur; uniform float len, comb; uniform vec3 sway, pivot;
+varying vec3 rest, rn, wp, wn; varying float h, cr, fl;
+void main(){ h=layer; cr=crease; fl=fur; rest=position+pivot; rn=normal;
+  vec3 down=vec3(0.,0.,-1.)-normal*dot(normal,vec3(0.,0.,-1.)); float L=len*fur;
+  vec3 q=position+normal*L*h*(1.-.22*h)+down*L*comb*h*h+sway*h*h*fur;
+  vec4 w=modelMatrix*vec4(q,1.); wp=w.xyz; wn=normalize(mat3(modelMatrix)*normal);
+  gl_Position=projectionMatrix*viewMatrix*w; }`;
+const FUR_F = SHADE + `
+uniform vec3 tip, root, fold; uniform float dens, kind; uniform vec4 win;
+varying vec3 rest, rn, wp, wn; varying float h, cr, fl;
+float r1(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+float soft(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float a=0.; for(int z=0;z<2;z++)for(int y=0;y<2;y++)for(int x=0;x<2;x++){ vec3 o=vec3(x,y,z); vec3 w=mix(1.-f,f,o); a+=w.x*w.y*w.z*r1((i+o).xy+(i+o).z*17.3); } return a; }
+void main(){
+  vec3 a=abs(rn); float ax=a.x>a.y&&a.x>a.z?0.:(a.y>a.z?1.:2.);
+  vec2 q=(ax<.5?rest.yz:(ax<1.5?rest.xz:rest.xy))*dens+ax*31.7;
+  q+=.35*vec2(soft(rest*9.),soft(rest*9.+5.));                 // tufts: strands lean together
+  q.x+=.5*mod(floor(q.y),2.);
+  vec2 id=floor(q),f=fract(q)-.5; float k=r1(id),k2=r1(id+7.7),k3=r1(id+3.1);
+  float al=1.;
+  if(h>0.){
+    float top=0.76+0.24*k3, d=length(f-(vec2(k,k2)-.5)*.46), r=mix(0.8,0.33,h/top), px=max(fwidth(q.x),fwidth(q.y));
+    float strand=h<top?1.-smoothstep(r-px*.6,r+px*.6,d):0.;
+    float mean=(1.-smoothstep(.45,1.,h))*clamp(3.1*r*r,0.,1.);
+    al=max(mix(strand,mean,smoothstep(0.55,1.3,px)),1.-smoothstep(.16,.34,h));
+    al=clamp((al-.5)/max(fwidth(al),.02)+.5,0.,1.); if(al<.06) discard;   // crisp strands, smooth edges
+  }
+  float patchy=smoothstep(.42,.75,soft(rest*2.4+3.));
+  float bare=kind>.5&&kind<1.5?1.-smoothstep(.2,.85,fl):0.;          // cropped fur round the mouth keeps the colour of the tips
+  vec3 c=mix(mix(root,tip,bare*.9),tip,smoothstep(0.,.62,h)*(1.-0.18*k*step(.5,k2)));
+  c=mix(c,c*vec3(.985,.93,.86),patchy*.4);
+  if(kind<.5) c=mix(c,c*fold,cr*.5);
+  if(kind>.5&&kind<1.5){ float R=length(rest.xy-.02), g=length(vec2(R-.60,rest.z-3.86)); c=mix(c,c*fold,cr*.5); c*=mix(vec3(.88,.77,.70),vec3(1.),smoothstep(.01,.15,g)); }
+  if(kind>1.5&&kind<2.5) c*=mix(vec3(.68,.58,.74),vec3(1.),1.-smoothstep(3.9,4.05,rest.z)*(1.-smoothstep(4.09,4.24,rest.z)));
+  // light: the window as a big soft lamp, room bounce, and real sun where the beam reaches her
+  vec3 n=normalize(wn), toWin=normalize(vec3(9.4,-.5,7.9)-wp); float lamp=clamp(dot(n,toWin)*.62+.38,0.,1.);
+  float t=-wp.y/sun.y; vec3 hit=wp+sun*t; vec2 lo=smoothstep(vec2(-.12),vec2(.12),hit.xz-win.xz), hi=smoothstep(vec2(-.12),vec2(.12),win.yw-hit.xz);
+  float beam=lo.x*lo.y*hi.x*hi.y*clamp(dot(n,sun)*.8+.2,0.,1.);
+  vec3 l=vec3(.885,.85,.825)+vec3(.115,.12,.13)*lamp+vec3(.035)*n.z+vec3(.10,.08,.045)*beam+vec3(.05,.045,.04)*clamp(dot(n,normalize(vec3(.7,.7,.25))),0.,1.);
+  vec3 under=mix(vec3(.955,.905,.855),vec3(1.),smoothstep(-.9,.2,n.z));   // shade turns warm, not grey
+  c*=l*under*mix(mix(0.925,1.,bare*.8),1.,h)*(0.983+0.035*soft(rest*6.+1.));
+  gl_FragColor=vec4(min(c,vec3(1.)),al); }`;
+const LOOK = {
+  cream: {tip: '#fff1e0', root: '#f3dcbe', fold: '#f6d3b3', len: 0.15, comb: 0.85, dens: 31},
+  ear:   {tip: '#fff1e0', root: '#f3dcbe', fold: '#f6d3b3', len: 0.17, comb: .4, dens: 31},
+  leg:   {tip: '#fff1e0', root: '#f3dcbe', fold: '#f6d3b3', len: .11, comb: .45, dens: 31},
+  pad:   {tip: '#fdebd2', root: '#f4dcbd', fold: '#ffffff', len: .03, comb: 0, dens: 30},
+  wool:  {tip: '#dab4e8', root: '#bd92d0', fold: '#ffffff', len: .055, comb: .3, dens: 27}
+};
+const rgb = h => { const c = parseInt(h.slice(1), 16); return new T.Vector3((c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255); };
+const ramp = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+function shave(g) {                                            // round the mouth the fur grows in gradually: a sudden step there reads as a beard
+  const p = g.attributes.position, n = g.attributes.normal, f = g.attributes.fur.array, c = g.attributes.crease.array;   // raw 0-255 values
+  for (let i = 0; i < p.count; i++) {
+    if (p.getY(i) > -.45) continue;
+    const z = p.getZ(i) - .42, d = Math.hypot(p.getX(i) / .62, z / (z < 0 ? .60 : .34));
+    f[i] = Math.round(Math.min(f[i], 255 * (.17 + .69 * ramp(.22, 1.25, d) + .14 * ramp(1.2, 1.6, d))));
+    c[i] = Math.round(c[i] * ramp(.05, .9, d));
+    // light the seam as part of one round face, so its rim throws no line of shadow
+    const w = 1 - ramp(.35, 1.1, d); v3.set(p.getX(i) / 1.56, p.getY(i) / 1.17, (p.getZ(i) - .88) / 1.10).normalize();
+    v3.set(n.getX(i) + (v3.x - n.getX(i)) * w, n.getY(i) + (v3.y - n.getY(i)) * w, n.getZ(i) + (v3.z - n.getZ(i)) * w).normalize(); n.setXYZ(i, v3.x, v3.y, v3.z);
+  }
+}
+function fur(d, look, kind, pivot) {
+  const base = geometry(d, pivot); if (d.name === 'Head') shave(base);
+  const g = new T.InstancedBufferGeometry(); g.index = base.index; Object.assign(g.attributes, base.attributes);
+  g.setAttribute('layer', new T.InstancedBufferAttribute(Float32Array.from({length: LAYERS}, (_, i) => i / (LAYERS - 1)), 1));
+  g.instanceCount = LAYERS;
+  const L = LOOK[look], m = new T.ShaderMaterial({vertexShader: FUR_V, fragmentShader: FUR_F, alphaToCoverage: true,
+    uniforms: {...shared, tip: {value: rgb(L.tip)}, root: {value: rgb(L.root)}, fold: {value: rgb(L.fold)}, len: {value: L.len}, comb: {value: L.comb}, dens: {value: L.dens},
+      kind: {value: kind}, win: {value: new T.Vector4(...WIN)}, sway: {value: new T.Vector3()}, pivot: {value: new T.Vector3(...pivot)}}});
+  const o = new T.Mesh(g, m); o.frustumCulled = false; furs.push(o); return o;
+}
+
+// ---- Kinako's joints: root > trunk > head, arms; root > legs
+const PIV = {trunk: [0, 0, .4], head: [0, 0, 1.95], arm: s => [.74 * s, .09, 1.78], leg: s => [.38 * s, .05, .80]};
+const root = new T.Group(), trunk = new T.Group(), head = new T.Group(), arms = {}, legs = {};
+root.rotation.order = trunk.rotation.order = head.rotation.order = 'ZYX';
+root.add(trunk); trunk.add(head); scene.add(root);
+for (const s of [-1, 1]) { arms[s] = new T.Group(); legs[s] = new T.Group(); arms[s].rotation.order = legs[s].rotation.order = 'ZYX'; trunk.add(arms[s]); root.add(legs[s]); }
+function build(list) {
+  for (const d of list) {
+    const n = d.name, s = /_R/.test(n) ? 1 : -1;
+    if (/^(Leg|FootPad)/.test(n)) legs[s].add(fur(d, n[0] === 'L' ? 'leg' : 'pad', n[0] === 'L' ? 0 : 3, PIV.leg(s)));
+    else if (/^Arm/.test(n)) arms[s].add(fur(d, 'cream', 0, PIV.arm(s)));
+    else if (n === 'Torso') trunk.add(fur(d, 'cream', 0, PIV.trunk));
+    else if (n === 'Head') head.add(fur(d, 'cream', 1, PIV.head));
+    else if (/^Ear/.test(n)) head.add(fur(d, 'ear', 1, PIV.head));
+    else if (/^Beret/.test(n)) head.add(fur(d, 'wool', 2, PIV.head));
+    else {
+      const g = geometry(d, PIV.head), hl = /^EyeHL/.test(n), eye = /^Eye/.test(n) && !hl;
+      const m = eye ? new T.ShaderMaterial({vertexShader: 'varying vec3 n; void main(){ n=normalMatrix*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+        fragmentShader: 'varying vec3 n; void main(){ vec3 k=normalize(n); float e=pow(1.-abs(k.z),3.); gl_FragColor=vec4(vec3(.055,.04,.045)+vec3(.20,.17,.19)*e+vec3(.10,.08,.07)*smoothstep(-.2,-.9,k.y),1.); }'})
+        : new T.MeshBasicMaterial({color: hl ? '#ffffff' : '#3a2018'});
+      const o = new T.Mesh(g, m); if (n === 'Mouth') o.position.y = -.035;   // clear of the cropped fur
+      head.add(o);
+    }
+  }
+}
+
+// ---- the stage: sunburst behind, light-up floor under her
+const burst = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({depthTest: false, depthWrite: false,
+  uniforms: {mid: {value: new T.Vector2()}, ratio: {value: 1}, spin: {value: 0}, hit: {value: 0}},
+  vertexShader: 'varying vec2 p; void main(){ p=position.xy; gl_Position=vec4(position.xy,1.,1.); }',
+  fragmentShader: `varying vec2 p; uniform vec2 mid; uniform float ratio,spin,hit;
+    void main(){ vec2 d=(p-mid)*vec2(ratio,1.); float a=atan(d.y,d.x)*24./6.28318+spin, f=abs(fract(a)-.5)-.25, w=fwidth(d.x)*3.8/max(length(d),.02);
+      float ray=smoothstep(-w,w,f), disc=1.-smoothstep(0.,.012,length(d)-(.80+.05*hit));
+      vec3 c=mix(vec3(.933,.506,.624),vec3(.957,.604,.698),ray); c=mix(c,mix(vec3(.984,.741,.784),vec3(1.,.80,.80),hit),disc); gl_FragColor=vec4(c,1.); }`}));
+burst.frustumCulled = false; burst.renderOrder = -10; scene.add(burst);
+const R = 3.7;
+const floor = new T.Mesh(new T.CircleGeometry(R, 96), new T.ShaderMaterial({uniforms: {...shared, beat: {value: 0}, live: {value: 0}},
+  vertexShader: 'varying vec2 u; varying vec3 p; void main(){ u=position.xy; vec4 q=modelMatrix*vec4(position,1.); p=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }',
+  fragmentShader: SHADE + `varying vec2 u; varying vec3 p; uniform float beat,live;
+    float rnd(vec3 v){ return fract(sin(dot(v,vec3(12.99,78.23,37.72)))*43758.55); }
+    void main(){ float r=length(u)/${R.toFixed(1)}*3.6, ring=floor(r), n=ring<1.?6.:ring*8.+4., a=fract(atan(u.y,u.x)/6.28318+1.)*n, id=floor(a);
+      float gap=min(min(fract(r),1.-fract(r))*1.03,min(fract(a),1.-fract(a))*r*6.28318/n), px=fwidth(r), tile=smoothstep(.03,.03+px*1.5,gap);
+      float k=rnd(vec3(ring,id,floor(beat))), on=step(.62,k)*exp(-2.2*fract(beat))*live;
+      vec3 c=mod(ring+id,2.)<1.?vec3(.80,.74,.94):vec3(.90,.86,.98); vec3 lit=k>.86?vec3(1.,.62,.72):vec3(1.,.86,.42);
+      c=mix(vec3(.62,.50,.76),mix(c,lit,on),tile); if(r>3.42) c=vec3(1.,.97,.92);
+      gl_FragColor=vec4(dim(c,touch(p,vec3(0.,0.,1.))*(1.-.18*sunBlock(p))),1.); }`}));
+floor.position.set(SPOT.x, SPOT.y, 0); scene.add(floor);
+const rim = new T.Mesh(new T.CylinderGeometry(R, R, .45, 96, 1, true), new T.MeshBasicMaterial({color: '#7a4da3'})); rim.rotation.x = Math.PI / 2; rim.position.set(SPOT.x, SPOT.y, -.225); scene.add(rim);
+
+// ---- the YouTube player, and a smooth clock that follows the song's own time
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), BPM = [40, 240];
+const M = {bpm: 120, t0: 0, q: .006, known: false, tied: false, on: false, move: 0, id: null, name: ''};   // t0: a moment in the song, in ms, that lies on a beat
+const song = {at: 0, wall: performance.now(), rate: 1, raw: -1, run: false}; let yt = null, ytReady = false;
+const media = t => song.at + (song.run ? (t - song.wall) * song.rate : 0);
+function follow() {                                              // called every frame; the player reports its time only now and then
+  if (!ytReady) return; const t = performance.now(), run = yt.getPlayerState() === 1, rate = yt.getPlaybackRate?.() || 1, raw = yt.getCurrentTime() * 1000;
+  if (run !== song.run || rate !== song.rate) { song.at = run ? raw : media(t); song.wall = t; song.run = run; song.rate = rate; song.raw = raw; song.fresh = 0; if (run && $('note').dataset.first) hint(); }
+  else if (raw !== song.raw) {
+    song.raw = raw; const now = media(t), off = raw - now;
+    if (!run || Math.abs(off) > 200) { song.at = raw; song.fresh = 0; taps = []; } else song.at = now + off * Math.max(.06, 1 / ++song.fresh); song.wall = t;
+  }
+  M.on = song.run && M.known;
+}
+const FAIL = {2: 'リンクの形が正しくないようです。', 100: 'この動画は見つからないか、非公開です。', 101: 'この曲は、ほかのサイトでの再生が禁止されています。別の動画（公式MVなど）のリンクを試してください。', 153: 'YouTubeがこのページを確認できず、再生できませんでした。'}; FAIL[150] = FAIL[101];
+window.onYouTubeIframeAPIReady = () => {
+  yt = new YT.Player('player', {width: '100%', height: '100%', videoId: M.id || undefined, playerVars: {playsinline: 1, rel: 0, origin: location.origin}, events: {
+    onReady: () => { ytReady = true; if (M.id) yt.cueVideoById(M.id); },
+    onStateChange: () => { const n = yt.getVideoData?.()?.title; if (typeof n === 'string' && n && M.id && n !== M.name) { M.name = n.slice(0, 80); if (M.known) remember(); } },
+    onError: e => note(FAIL[e.data] || 'この曲を再生できませんでした。別のリンクを試してください。')}});
+};
+const api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; api.onerror = () => note('YouTubeの再生画面を読みこめませんでした。通信を確かめて、ページを開きなおしてください。'); document.head.append(api);
+
+// ---- the beat, counted in the song's time: pausing, seeking or changing speed cannot shift it
+const per = () => 60000 / M.bpm, beatAt = t => (t - M.t0) / per(), shown = b => String(Math.round(b * 10) / 10);
+const showBpm = () => { if (document.activeElement !== $('bpm')) $('bpm').value = M.known ? shown(M.bpm) : ''; };
+const note = t => { $('note').textContent = t; delete $('note').dataset.first; };
+const hint = () => note(M.tied ? 'この曲の拍を覚えています。ずれていたら、曲に合わせてタップしてください。' : '曲に合わせて、黄色いボタンを32回（15秒ほど）タップしてください。');
+let taps = [], base = null;
+function fit(ts) {                                               // a straight line through the taps; a missed tap counts as a gap of two
+  const gaps = ts.slice(1).map((t, i) => t - ts[i]), m = [...gaps].sort((a, b) => a - b)[gaps.length >> 1];
+  let k = 0; const n = [0, ...gaps.map(g => k += Math.max(1, Math.round(g / m)))];
+  const an = n.reduce((a, b) => a + b) / n.length, at = ts.reduce((a, b) => a + b) / ts.length;
+  const step = n.reduce((s, x, i) => s + (x - an) * (ts[i] - at), 0) / n.reduce((s, x) => s + (x - an) ** 2, 0);
+  return {step, zero: at + (Math.round(an) - an) * step};
+}
+function tapped(wall) {
+  if (!M.id) { note('先に、曲のリンクを貼ってください。'); return; }
+  if (!song.run) { note('先に、曲を再生してください。'); return; }
+  const t = media(wall), gap = taps.length ? t - taps[taps.length - 1] : 0;
+  if (taps.length && (gap < 0 || gap > 2200)) taps = [];
+  if (taps.length && gap < 150) return;
+  if (!taps.length) base = M.known ? {bpm: M.bpm, q: M.q, t0: M.tied ? M.t0 : null} : null;
+  taps.push(t); if (taps.length > 64) taps.shift(); const c = taps.length;
+  if (c < 4) { note(base ? 'そのままタップをつづけてください。' : `そのままタップをつづけてください（${c}/32）。`); return; }
+  const f = fit(taps), b = 60000 / f.step; if (b < 30 || b > 260) return;
+  const k = base && [1, 2, .5].find(k => base.bpm * k >= BPM[0] && base.bpm * k <= BPM[1] && Math.abs(b / (base.bpm * k) - 1) < (c < 8 ? .04 : .015));
+  let bpm = b, q = 220 / (c ** 1.5 * f.step);                     // q: how far off the BPM may still be, as a share of it
+  if (k) {
+    bpm = base.bpm * k; q = base.q;
+    const run = base.t0 === null ? 0 : f.zero - base.t0, res = 40 / Math.abs(run || 1);
+    if (run && res < q / 2) {                                    // tapped at another place in the song: keep only the tempos that put both places on a beat
+      const x = run * bpm / 60000, fits = []; for (let n = Math.ceil(x - Math.abs(x) * q); n <= x + Math.abs(x) * q; n++) if (n) fits.push(bpm * n / x);
+      const whole = fits.filter(v => Math.abs(v - Math.round(v)) < res * v), near = (whole.length ? whole : fits).sort((u, v) => Math.abs(u - bpm) - Math.abs(v - bpm))[0];
+      if (near) { bpm = whole.length ? Math.round(near) : near; q = Math.max(.0002, res * 1.5); }
+    }
+  } else if (c >= 24 && Math.abs(b - Math.round(b)) < b * q * .5) bpm = Math.round(b);   // most songs are made at a whole BPM
+  M.bpm = clamp(bpm, ...BPM); M.t0 = f.zero; M.q = q; M.known = M.tied = true; showBpm(); remember();
+  if (c === 4 && base || c === 32) hearts();
+  note(k || c >= 32 ? `拍が合いました（${shown(M.bpm)} BPM）。1分ほど聴いてからもう一度4回タップすると、最後までずれにくくなります。` : `踊りはじめました。もう少しタップすると、拍が正確になります（${c}/32）。`);
+}
+const stamp = e => Math.abs(performance.now() - e.timeStamp) < 1000 ? e.timeStamp : performance.now();
+$('tap').addEventListener('pointerdown', e => tapped(stamp(e)));
+$('tap').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tapped(stamp(e)); } });
+
+// ---- BPM by hand
+function byHand(b) { if (!M.id) { note('先に、曲のリンクを貼ってください。'); showBpm(); return; } if (!(b >= BPM[0] && b <= BPM[1])) { note(`BPMは${BPM[0]}から${BPM[1]}の数字で入れてください。`); showBpm(); return; }
+  const t = media(performance.now()), at = beatAt(t); taps = []; M.bpm = b; M.t0 = t - at * per(); M.q = .006; M.known = true; showBpm(); remember(); if (!M.tied) note('曲に合わせて、4回以上タップしてください。'); }
+$('less').onclick = () => byHand(Math.round(M.bpm) - 1); $('more').onclick = () => byHand(Math.round(M.bpm) + 1);
+$('half').onclick = () => byHand(M.bpm / 2); $('twice').onclick = () => byHand(M.bpm * 2);
+$('bpm').onchange = () => { const v = $('bpm').value; $('bpm').blur(); byHand(parseFloat(v.normalize('NFKC'))); };
+$('bpm').onkeydown = e => { if (e.key === 'Enter') $('bpm').blur(); };
+
+// ---- songs: kept in this browser, and in the page address so a bookmark keeps them too
+const KEY = 'kinako-dance-youtube', good = s => s && /^[\w-]{11}$/.test(s.id) && s.bpm >= BPM[0] && s.bpm <= BPM[1] && Number.isFinite(s.t0);
+let old = []; try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s)) old = s.filter(good).slice(0, 30); } catch { old = []; }
+function listOld() { $('old').replaceChildren(...old.map(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = String(s.name || '曲 ' + s.id); b.onclick = () => { open(s.id); scrollTo({top: 0, behavior: 'smooth'}); }; return b; })); }
+const mark = () => { try { history.replaceState(null, '', '#v=' + M.id + (M.tied ? `&bpm=${M.bpm.toFixed(3)}&t=${Math.round(M.t0)}` : '')); } catch { /* the address stays as it was */ } };
+function remember() {
+  mark(); if (!M.tied) return; old = [{id: M.id, name: M.name, bpm: M.bpm, t0: M.t0, q: M.q}, ...old.filter(s => s.id !== M.id)].slice(0, 30);
+  listOld(); try { localStorage.setItem(KEY, JSON.stringify(old)); } catch { /* not kept this time */ }
+}
+listOld();
+function open(id, given) {
+  const s = given || old.find(s => s.id === id); taps = []; Object.assign(M, {id, name: s?.name || '', known: !!s, tied: !!s, bpm: s ? s.bpm : 120, q: s?.q > 0 && s.q < .1 ? s.q : .006, t0: s ? s.t0 : 0});
+  showBpm(); mark(); $('player').parentNode.classList.add('has'); if (ytReady) yt.cueVideoById(id); note('再生画面の▶を押してください。'); $('note').dataset.first = 1;
+}
+function idIn(text) { const m = /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/.exec(text); return m && /youtu\.?be/.test(text) ? m[1] : null; }
+$('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(), id = idIn(q); $('q').blur();
+  if (id) { open(id); $('q').value = ''; } else note(/[?&]list=|\/playlist|\/channel|\/browse/.test(q) ? 'プレイリストやアーティストのリンクは使えません。1曲ずつ「共有」からリンクをコピーしてください。' : 'YouTube Musicの「共有」でコピーした、曲のリンクを貼ってください。'); };
+
+// ---- three dances; in each, her weight lands exactly on the beat
+const NAMES = ['おまかせ', 'ゆらゆら', 'ステップ', 'ジャンプ'], rad = d => d * Math.PI / 180, ease = t => t * t * (3 - 2 * t), mod = (a, n) => ((a % n) + n) % n;
+function pickMove(i) { M.move = i; [...$('moves').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
+$('moves').replaceChildren(...NAMES.map((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => pickMove(i); return b; })); pickMove(0);
+const DANCE = [
+  b => { const D = down(b), s = Math.cos(Math.PI * b); return {x: .28 * s, dip: .10 * D, ty: 8 * s, hy: 6 * s, hz: 8 * s, hx: 3 * D, arm: k => [-8, 32 + 26 * k * s], leg: k => [0, .12 * Math.max(0, -k * s)]}; },
+  b => { const D = down(b), s = Math.cos(Math.PI * b), odd = mod(Math.floor(b), 2) ? 1 : -1, up = Math.abs(Math.sin(Math.PI * b));
+    return {x: -.75 * Math.cos(Math.PI * b / 2), yaw: 18 * Math.sin(Math.PI * b / 2), dip: .13 * D, tx: 4 * D, ty: 4 * s, hx: 7 * D, hy: -4 * s, arm: k => [-20 - 85 * (.5 + .5 * k * s), 20], leg: k => k === odd ? [-20 * up, .32 * up] : [0, 0]}; },
+  b => { const D = down(b), up = Math.abs(Math.sin(Math.PI * b)), odd = mod(Math.floor(b), 2) ? 1 : -1, high = Math.min(1, 140 / M.bpm);
+    return {yaw: 360 * ease(clamp((mod(b, 8) - 6) / 2, 0, 1)), hop: .65 * high * up, dip: .17 * D, tx: 3 * D, hx: 7 * D - 6 * up, hy: 4 * odd * up, arm: k => [-15, 55 + 45 * up], leg: k => [k * odd * 18 * up, 0]}; }
+];
+function down(b) { return Math.pow(.5 + .5 * Math.cos(2 * Math.PI * b), 1.4); }
+const weight = [0, 0, 0];
+const auto = b => { const o = M.bpm < 90 ? [0, 1] : M.bpm < 140 ? [1, 0, 2] : [1, 2, 0]; return o[mod(Math.floor(b / 16), o.length)]; };
+const prev = new T.Vector3(), vel = new T.Vector3(), swing = new T.Vector3(), qi = new T.Quaternion();
+const FEET = [[0, -.52, .03], [0, -.1, 0], [0, .33, .03], [0, -.55, .25]];
+function posture(b, dt, now) {
+  const want = M.on ? (M.move ? M.move - 1 : auto(b)) : -1, P = {x: 0, yaw: 0, hop: 0, dip: 0, tx: 0, ty: 0, hx: 0, hy: 0, hz: 0}, A = {'-1': [0, 0], 1: [0, 0]}, L = {'-1': [0, 0], 1: [0, 0]};
+  for (let i = 0; i < 3; i++) {
+    weight[i] = clamp(weight[i] + (i === want ? 1 : -1) * dt / .35, 0, 1); const w = ease(weight[i]); if (!w) continue; const d = DANCE[i](b);
+    for (const k in P) P[k] += (d[k] || 0) * w; for (const k of [-1, 1]) { const a = d.arm(k), l = d.leg(k); A[k][0] += a[0] * w; A[k][1] += a[1] * w; L[k][0] += l[0] * w; L[k][1] += l[1] * w; }
+  }
+  const breath = Math.sin(now * 2.1), sq = P.dip * .45;
+  root.rotation.z = FACE + rad(P.yaw); trunk.position.set(0, 0, .4 - P.dip); trunk.rotation.set(rad(P.tx), rad(P.ty), 0); trunk.scale.set(1 + sq + .006 * breath, 1 + sq + .01 * breath, 1 - sq);
+  head.position.set(0, 0, 1.55); head.rotation.set(rad(P.hx), rad(P.hy), rad(P.hz));
+  for (const k of [-1, 1]) {
+    arms[k].position.set(.74 * k, .09, 1.38); arms[k].rotation.set(rad(A[k][0] + 1.5 * breath), rad(-k * A[k][1]), 0);
+    legs[k].position.set(.38 * k, .05, .80 + L[k][1]); legs[k].rotation.set(rad(L[k][0]), 0, 0);
+  }
+  root.position.set(0, 0, 0); root.updateMatrixWorld(true);
+  let low = 9; for (const k of [-1, 1]) for (const p of FEET) low = Math.min(low, v3.set(p[0], p[1] - .05, p[2] - .80).applyMatrix4(legs[k].matrixWorld).z);
+  root.position.set(SPOT.x + Math.cos(FACE) * P.x, SPOT.y + Math.sin(FACE) * P.x, .03 - low + P.hop); root.updateMatrixWorld(true);
+  v3.set(0, 0, 1).applyMatrix4(head.matrixWorld); if (dt > 0) { vel.copy(v3).sub(prev).divideScalar(Math.max(dt, .008)); prev.copy(v3); }
+  swing.lerp(vel.multiplyScalar(-.022).clampLength(0, .10), Math.min(1, dt * 8));
+  for (const f of furs) f.material.uniforms.sway.value.copy(swing).applyQuaternion(f.getWorldQuaternion(qi).invert());
+  const put = (i, g, x, y, z, r) => { v3.set(x, y, z).applyMatrix4(g.matrixWorld); balls[i].set(v3.x, v3.y, v3.z, r); };
+  put(0, head, 0, 0, .88, 1.22); put(1, trunk, 0, 0, .75, .82); put(2, arms[-1], -.18, 0, -.55, .36); put(3, arms[1], .18, 0, -.55, .36);
+  put(4, legs[-1], 0, -.08, -.42, .44); put(5, legs[1], 0, -.08, -.42, .44); put(6, head, 0, 0, 2.3, .74);
+}
+
+// ---- hearts when the beat locks
+const heartPic = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#7a4da3'; x.beginPath(); x.moveTo(32, 56); x.bezierCurveTo(-8, 28, 10, 2, 32, 20); x.bezierCurveTo(54, 2, 72, 28, 32, 56); x.fill(); return new T.CanvasTexture(c); })();
+const love = Array.from({length: 7}, () => { const h = new T.Sprite(new T.SpriteMaterial({map: heartPic, transparent: true, depthTest: false, opacity: 0})); h.renderOrder = 5; scene.add(h); return Object.assign(h, {life: 0}); });
+const some = (a, b) => a + Math.random() * (b - a);
+function hearts() { love.forEach((h, i) => { h.life = 1.5 + i * .12; h.a = some(-1, 1); h.b = some(-.4, .4); h.s = some(.35, .6); }); }
+
+// ---- camera, turning and drawing
+const view = {turn: 0, tilt: 13}, held = new Map(); let moved = 0, downAt = 0;
+const rnd = {w: 1, h: 1, density: Math.min(devicePixelRatio || 1, 2), slow: 0, seen: 0};
+function size() { const r = $('stage').getBoundingClientRect(); rnd.w = Math.max(1, r.width); rnd.h = Math.max(1, r.height); gl.setPixelRatio(rnd.density); gl.setSize(rnd.w, rnd.h, false); cam.aspect = rnd.w / rnd.h; }
+function frame() {
+  const f = Math.tan(rad(cam.fov / 2)), dist = Math.max(6.4 / (2 * f * cam.aspect), 7.7 / (2 * f)), a = Math.PI / 4 + view.turn, e = rad(view.tilt);
+  cam.position.set(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)).multiplyScalar(dist); cam.position.x += SPOT.x; cam.position.y += SPOT.y; cam.position.z += 2.45;
+  cam.near = Math.max(1, dist - 12); cam.far = dist + 20; cam.lookAt(SPOT.x, SPOT.y, 2.45); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); if (held.size === 1) { moved = 0; downAt = stamp(e); } });
+canvas.addEventListener('pointermove', e => { const p = held.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (moved > 8) { view.turn = clamp(view.turn - dx * .006, -1.2, 1.2); view.tilt = clamp(view.tilt + dy * .15, 4, 45); } });
+canvas.addEventListener('pointerup', e => { if (held.delete(e.pointerId) && moved <= 8) tapped(downAt); });
+canvas.addEventListener('pointercancel', e => held.delete(e.pointerId));
+canvas.addEventListener('keydown', e => { const k = {ArrowLeft: -.12, ArrowRight: .12}[e.key]; if (k) { e.preventDefault(); view.turn = clamp(view.turn + k, -1.2, 1.2); } else if (e.key === ' ' && !e.repeat) { e.preventDefault(); tapped(stamp(e)); } });
+function tune(dt) {                                              // a struggling phone gets fewer layers, then fewer pixels
+  if (++rnd.seen < 40) return; rnd.slow = rnd.slow * .95 + dt * .05;
+  if (rnd.slow > .030 && rnd.seen > 90) {
+    if (LAYERS > 12) { LAYERS -= 5; const a = Float32Array.from({length: LAYERS}, (_, i) => i / (LAYERS - 1)); for (const f of furs) { f.geometry.setAttribute('layer', new T.InstancedBufferAttribute(a, 1)); f.geometry.instanceCount = LAYERS; } }
+    else if (rnd.density > 1) { rnd.density = Math.max(1, rnd.density - .35); size(); }
+    rnd.seen = 0; rnd.slow = 0;
+  }
+}
+let last = 0, now = 0; const dots = [...$('dots').children], seen = window.dance = {M, media, tapped, beatAt, balls, beat: 0};
+function draw(ms) {
+  requestAnimationFrame(draw); const raw = (ms - last) / 1000, dt = clamp(raw, 0, .05); last = ms; now += dt; if (raw < .3) tune(raw);
+  follow(); const b = seen.beat = beatAt(media(ms)), hit = M.on ? down(b) : 0;
+  posture(b, dt, now); frame();
+  v3.set(SPOT.x, SPOT.y, 2.7).project(cam); const u = burst.material.uniforms; u.mid.value.set(v3.x, v3.y); u.ratio.value = cam.aspect; u.hit.value = calm ? 0 : hit; u.spin.value = calm || !M.on ? 0 : mod(Math.floor(b), 2) * .5 + .5 * ease(clamp(mod(b, 1) * 4, 0, 1));
+  floor.material.uniforms.beat.value = mod(b, 512); floor.material.uniforms.live.value = M.on && !calm ? 1 : 0;
+  dots.forEach((d, i) => d.classList.toggle('on', M.on && mod(Math.floor(b), 4) === i));
+  for (const h of love) if (h.life > 0) { h.life -= dt; const t = 1.5 - Math.min(1.5, h.life); h.position.set(balls[0].x + h.a * (.9 + t * .3), balls[0].y - h.a * (.9 + t * .3), balls[0].z + 1.1 + t * 1.3 + h.b); h.scale.setScalar(h.s); h.material.opacity = h.life > 1.5 ? 0 : clamp(h.life * 1.6, 0, 1); }
+  gl.render(scene, cam);
+}
+async function start() {
+  const res = await fetch('kinako.json'); if (!res.ok) throw Error('kinako.json ' + res.status);
+  const rd = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; $('loadmsg').textContent = 'きなこをよんでいます… ' + Math.round(got / 1024) + ' KB'; }
+  build(JSON.parse(await new Blob(parts).text()));
+  new ResizeObserver(size).observe($('stage')); size(); last = performance.now(); requestAnimationFrame(draw); $('load').classList.add('off');
+}
+const h = new URLSearchParams(location.hash.slice(1)), id = h.get('v');
+if (/^[\w-]{11}$/.test(id || '')) { const s = {id, bpm: parseFloat(h.get('bpm')), t0: parseFloat(h.get('t')), name: old.find(o => o.id === id)?.name}; open(id, good(s) ? s : undefined); }
+start().catch(e => { $('loadmsg').textContent = 'よみこめませんでした。ページをひらきなおしてください（' + e.message + '）'; console.error(e); });
+}
+</script>
+</body>
+</html>
