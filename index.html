@@ -40,10 +40,13 @@ button:active{transform:translateY(1px)}
 #dots{display:flex;gap:6px;justify-content:center;margin-top:3px}#dots i{width:9px;height:9px;border-radius:50%;background:#46305c33}#dots i.on{background:var(--ink)}
 #stop{min-height:62px;width:84px;padding:0}
 @media(min-width:800px){#app{display:grid;grid-template:auto 1fr/minmax(0,1fr) 440px;min-height:100dvh}#stage{grid-row:1/3;height:100dvh;position:sticky;top:0}#tv{height:248px}#desk{padding:20px 24px;align-content:start}}
+#gate{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:var(--pink);text-align:center}
+#gate[hidden]{display:none}#gate h2{font-size:26px;line-height:1.3;margin:0}#gate p{margin:0;min-height:1.5em}#gate .row{width:min(320px,86vw)}#gate input{flex:1}#gate button{background:var(--beret);color:#fff}#app[inert]{visibility:hidden}
 </style>
 </head>
 <body>
-<div id="app">
+<form id="gate"><h2>きなこのダンス</h2><p id="gatemsg" role="status">あいことばを入れてください</p><div class="row"><input id="word" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="あいことば"><button>はいる</button></div></form>
+<div id="app" inert>
 <div id="stage">
   <canvas id="view" tabindex="0" aria-label="ステージで踊るきなこ。曲に合わせてタップすると拍が合います"></canvas>
   <h1>きなこのダンス</h1>
@@ -61,6 +64,26 @@ button:active{transform:translateY(1px)}
   <small>曲はYouTubeの再生画面で流れます（<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>）。曲のリンク、BPM、拍の位置は、この端末とページのURLにだけ残ります。</small>
 </main>
 </div>
+<script>
+// ---- the entrance: asks once, then this device remembers. It keeps casual visitors out; it is not strong protection
+const entered = new Promise(done => {
+  const LOCK = {salt: '65108fec0f0580bb32e4882bdb48f644', turns: 300000, key: '371120f3b63c8693296c4641938fbc4ab1accef17367c57777baf15efbfb6dec'}, KEEP = 'kinako-dance-pass', g = id => document.getElementById(id);
+  const pass = () => { g('gate').hidden = true; g('app').inert = false; done(); };
+  let kept = null; try { kept = localStorage.getItem(KEEP); } catch { /* nothing kept */ }
+  if (kept === LOCK.key) { pass(); return; }
+  let busy = false;
+  g('gate').onsubmit = async e => {
+    e.preventDefault(); const w = g('word').value.normalize('NFKC').trim(); if (!w || busy) return; busy = true; g('gatemsg').textContent = 'たしかめています…';
+    try {
+      const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(LOCK.salt.match(/../g), h => parseInt(h, 16)), iterations: LOCK.turns}, raw, 256);
+      if ([...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('') === LOCK.key) { try { localStorage.setItem(KEEP, LOCK.key); } catch { /* asked again next time */ } g('word').blur(); pass(); }
+      else { g('gatemsg').textContent = 'あいことばがちがいます'; g('word').select(); }
+    } catch { g('gatemsg').textContent = 'たしかめられませんでした。ページを開きなおしてください'; }
+    busy = false;
+  };
+});
+</script>
 <script src="three.min.js"></script>
 <script>
 {
@@ -247,7 +270,7 @@ function screen() {                                              // the player i
     onError: e => note(FAIL[e.data] || 'この曲を再生できませんでした。別のリンクを試してください。')}});
 }
 window.onYouTubeIframeAPIReady = screen;
-const api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; api.onerror = () => note('YouTubeの再生画面を読みこめませんでした。通信を確かめて、ページを開きなおしてください。'); document.head.append(api);
+const api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; api.onerror = () => note('YouTubeの再生画面を読みこめませんでした。通信を確かめて、ページを開きなおしてください。'); entered.then(() => document.head.append(api));
 
 // ---- the beat, counted in the song's time: pausing, seeking or changing speed cannot shift it
 const per = () => 60000 / M.bpm, beatAt = t => (t - M.t0) / per(), shown = b => String(Math.round(b * 10) / 10);
@@ -405,7 +428,7 @@ async function start() {
 }
 const h = new URLSearchParams(location.hash.slice(1)), id = h.get('v');
 if (/^[\w-]{11}$/.test(id || '')) { const s = {id, bpm: parseFloat(h.get('bpm')), t0: parseFloat(h.get('t')), name: old.find(o => o.id === id)?.name}; open(id, good(s) ? s : undefined); }
-start().catch(e => { $('loadmsg').textContent = 'よみこめませんでした。ページをひらきなおしてください（' + e.message + '）'; console.error(e); });
+entered.then(start).catch(e => { $('loadmsg').textContent = 'よみこめませんでした。ページをひらきなおしてください（' + e.message + '）'; console.error(e); });
 }
 </script>
 </body>
